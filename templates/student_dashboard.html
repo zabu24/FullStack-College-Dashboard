@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - College Registration System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student-dash.css') }}">
+</head>
+<body>
+    <header>
+        <div class="banner">
+            <h1>College Registration System</h1>
+            <form action="/logout" method="post">
+                <input type="submit" value="Logout" />
+            </form>
+        </div>
+    </header>
+    <main>
+        <h2>Welcome, {{ user_info.f_name }} {{ user_info.l_name }}</h2>
+        <section>
+            <h3>Dashboard Options</h3>
+            <ul>
+                <li><a href="/transcript">Retrieve Transcript</a></li>
+                <li><a href="/add_drop">Add/Drop Classes</a></li>
+                <li><a href="/view_info">View Personal Information</a></li>
+            </ul>
+        </section>
+        {% if displayed_semesters %}
+        <section>
+            <h3>Select Semester</h3>
+            <form action="/dashboard" method="post">
+                <select name="semester" onchange="this.form.submit()">
+                    {% for semester in displayed_semesters %}
+                    <option value="{{ semester[1] }}{{ semester[0] }}" {% if semester[1] ~ semester[0] == selected_semester %} selected {% endif %}>{{ semester[0] }} {{ semester[1] }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </section>
+        {% endif %}
+        {% if displayed_courses %}
+        <section>
+            <h3>Your Courses</h3>
+            <ul id="courseList">
+                {% for course in displayed_courses %}
+                <li>{{ course['DEPT'] }} {{ course['NUM'] }}: {{ course['TITLE'] }}</li>
+                {{ course['DAY'] }}, {{ course['START_TIME'] }} - {{ course['END_TIME'] }}
+                <br>
+                {% if course['INSTRUCTOR_NAME'] %}
+                    Instructor: {{ course['INSTRUCTOR_NAME'] }}
+                    <br>
+                {% endif %}
+                <br>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+    </main>
+</body>
+</html>
