@@ -1,11 +1,22 @@
-CREATE TABLE user (
-    userid INTEGER PRIMARY KEY AUTOINCREMENT,
-    email varchar(50)  NOT NULL UNIQUE,
-    username varchar(50) NOT NULL,
-    password varchar(50) NOT NULL,
-    role TEXT CHECK(role IN ('applicant', 'admin', 'reviewer','user')) DEFAULT 'user' 
+
+--ALL TABLES HERE ARE FROM ADS AND UNCHANGED--
+CREATE TABLE IF NOT EXISTS user_credentials (
+    user                VARCHAR(20) UNIQUE NOT NULL,
+    pass                VARCHAR(20) NOT NULL,
+    user_id             INTEGER UNIQUE NOT NULL
+);
+CREATE TABLE IF NOT EXISTS user(
+    user_id             INTEGER AUTOINCREMENT,
+    first_name          VARCHAR(20),
+    last_name           VARCHAR(20),
+    dob                 date,
+    email               VARCHAR(20),
+    address             VARCHAR(20),
+    role                VARCHAR(20) CHECK(role IN ('admin', 'grad_sec', 'fac_adv', 'reviewer', 'instructor', 'grad_stu', 'alumni', 'applicant', 'user')) DEFAULT 'user'
 );
 
+--END OF TABLES FROM ADS THAT ARE UNCHANGED--
+--ALL TABLES HERE ARE FROM APPS AND UNCHANGED--
 CREATE TABLE application (
     applicationid INTEGER PRIMARY KEY AUTOINCREMENT,
     userid INT, 
@@ -15,10 +26,10 @@ CREATE TABLE application (
 
     -- Personal Info 
 
-    name varchar(255),
-    address varchar(255),
-    ssn varchar(255),
-    phonenumber varchar(255),
+    name VARCHAR(255),
+    address VARCHAR(255),
+    ssn VARCHAR(255),
+    phonenumber VARCHAR(255),
 
     -- Academic Info 
 
@@ -26,31 +37,10 @@ CREATE TABLE application (
     priordegrees TEXT CHECK(priordegrees IN ('BS','MS', NULL)) DEFAULT NULL,
     greverbal int(3),
     grequantitative int(3),
-    priorwork varchar(255),
+    priorwork VARCHAR(255),
 
     FOREIGN KEY (userid) REFERENCES user(userid)
 );
-
-DROP TABLE IF EXISTS priordegrees;
-CREATE TABLE priordegrees (
-    applicationid INT,
-    userid INT,
-    degree_type TEXT CHECK(degree_type IN ('BS', 'MS', NULL)) DEFAULT NULL,
-    year varchar(4),
-    gpa varchar(4),
-    school varchar(255),
-
-    FOREIGN KEY (userid) REFERENCES user(userid),
-    FOREIGN KEY (applicationid) REFERENCES application(applicationid),
-    PRIMARY KEY (userid, degree_type)
-
-    -- should we do user id as foreign key or application id
-    -- app id, since it would be easier to join i think
-);
-
-DROP TABLE IF EXISTS transcript;
-
-
 
 DROP TABLE IF EXISTS transcript;
 CREATE TABLE transcript (
@@ -61,25 +51,23 @@ CREATE TABLE transcript (
     FOREIGN KEY (userid) REFERENCES user(userid)
 );
 
-DROP TABLE IF EXISTS recommendationletter;
 CREATE TABLE recommendationletter (
     letterid INTEGER PRIMARY KEY AUTOINCREMENT,
     userid INT,
-    recname varchar(100) NOT NULL,
-    recemail varchar(100) NOT NULL,
+    recname VARCHAR(100) NOT NULL,
+    recemail VARCHAR(100) NOT NULL,
 
     FOREIGN KEY (userid) REFERENCES user(userid)
 );
 
-DROP TABLE IF EXISTS reviewform;
 CREATE TABLE reviewform (
 
     reviewid INTEGER PRIMARY KEY AUTOINCREMENT,
-    reviewerid varchar(255),
+    reviewerid VARCHAR(255),
     userid INT,
     finaldecision TEXT CHECK (finaldecision IN ('reject', 'borderline admit', 'admit without aid', 'admit with aid','undecided')) DEFAULT 'undecided',
-    comments varchar(255),
-    recommendedadvisor varchar(100),
+    comments VARCHAR(255),
+    recommendedadvisor VARCHAR(100),
 
     -- AppName <Last Name, First Name> 
     -- StuNum  <8 digits>
@@ -88,38 +76,53 @@ CREATE TABLE reviewform (
     FOREIGN KEY (reviewerid) REFERENCES user(userid),
     FOREIGN KEY (reviewid) REFERENCES application(applicationid)
 ); 
+--END OF TABLES FROM APPS THAT ARE UNCHANGED--
 
+--ALL TABLES HERE ARE FROM REGS AND UNCHANGED--
+CREATE TABLE schedule (
+  course_dept   VARCHAR(50) not null,
+  course_num    int(4) not null,
+  schedule_day  VARCHAR(10) CHECK( schedule_day IN ('M', 'T', 'W', 'R', 'F') ) not null,
+  start_time    time CHECK( start_time IN ('15:00', '16:00', '18:00') ) not null,
+  end_time      time CHECK( end_time IN ('17:30', '18:30', '20:30') ) not null,
+  instructor_id INTEGER,
+  room          VARCHAR(50),
+  room_capacity int(4),
+  semester      VARCHAR(10) CHECK( semester IN ('Fall', 'Spring', 'Summer' ) ) not null,
+  year          int(4) not null,
+  crn           VARCHAR(20) GENERATED ALWAYS AS (
+    CONCAT(
+        CAST(UNICODE(SUBSTRING(course_dept, 1, 1)) - UNICODE('A') + 1 AS CHAR),
+        CAST(UNICODE(SUBSTRING(course_dept, 2, 1)) - UNICODE('A') + 1 AS CHAR),
+        CAST(UNICODE(SUBSTRING(course_dept, 3, 1)) - UNICODE('A') + 1 AS CHAR),
+        CAST(UNICODE(SUBSTRING(course_dept, 4, 1)) - UNICODE('A') + 1 AS CHAR),
+        course_num,
+        CASE semester
+            WHEN 'Fall' THEN '1'
+            WHEN 'Spring' THEN '2'
+            WHEN 'Summer' THEN '3'
+        END,
+        year - 2021
+    )
+  ) STORED,
 
--- User
-INSERT INTO user (email, username, password, role) VALUES ('testemail', 'testusername', 'testpass', 'user');
-INSERT INTO user (email, username, password, role) VALUES ('applicant@gmail.com', 'applicant', 'pass', 'applicant');
-INSERT INTO user (email, username, password, role) VALUES ('reviewer@gmail.com', 'reviewer', 'pass', 'reviewer');
-INSERT INTO user (email, username, password, role) VALUES ('admin@gmail.com', 'admin', 'pass', 'admin');
+  primary key (course_dept, course_num, semester, year),
+  foreign key (course_dept, course_num) references course(department, course_num),
+  foreign key (instructor_id) references user(uid)
+);
+--END OF TABLES FROM REGS THAT ARE UNCHANGED--
 
--- Application
+--THE FOLLOWING TABLES HAVE BEEN MODIFIED FROM ADS, REGS, APPS--
+--from_what_database: original_table_name
 
--- INSERT INTO application (applicationid, userid, status, decision,name,address, ssn,phonenumber, degreessought,priordegrees,greverbal,grequantitative,priorwork) VALUES  
--- (100, 1, NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
-  
--- INSERT INTO application ( userid, status, decision,name,address, ssn,phonenumber, degreessought,priordegrees,greverbal,grequantitative,priorwork) VALUES  
--- (2,'application complete and under review','undecided','AppName','123 Applicant Rd ','123-45-6789','123-456-7890','PHD','MS','170','170','former college professor');
+--ADS: graduate_student--
+--REGS: student--
+CREATE TABLE IF NOT EXISTS student(
+    uid                 VARCHAR(20) UNIQUE,
+    user_id             INTEGER UNIQUE,
+    advisor_id          INTEGER,
+    program             VARCHAR(20) CHECK(program IN ('MS', 'PhD')),
+    major               VARCHAR(20)
+);
 
--- Prior Degrees
-
-INSERT INTO priordegrees VALUES (100,1,NULL,NULL,NULL,NULL);
-INSERT INTO priordegrees VALUES (100,1,NULL,NULL,NULL,NULL);
-
-INSERT INTO priordegrees VALUES (101,2,'BS','2016','4.0','University of Cambridge');
-INSERT INTO priordegrees VALUES (101,2,'MS','2020','4.0','University of Cambridge');
-
--- Transcript
-
-INSERT INTO transcript (transcriptid, userid, transcriptstatus) VALUES (100, 1,'not received');
-
--- Recommendation Letter
-
-INSERT INTO recommendationletter (letterid, userid, recname, recemail) VALUES (100, 1,'testrecname','testrecemail');
-
--- Review Form
-
-INSERT INTO reviewform (reviewid, reviewerid, userid, finaldecision,comments,recommendedadvisor) VALUES (100, 'testreviewid',1,'undecided','testcomment','testrecommendedadvisor');
+--END OF TABLES FROM DATABASE THAT HAVE BEEN MODIFIED
