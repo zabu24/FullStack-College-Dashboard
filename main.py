@@ -131,6 +131,11 @@ def roleportal():
     if userrole == "gs":
 
         return redirect(url_for("gschome"))
+    
+    if userrole == "student":
+
+        return redirect(url_for("student_dashboard"))
+    
 
 
 # Allows prospective users to create an account in the system
