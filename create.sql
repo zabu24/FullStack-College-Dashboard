@@ -258,8 +258,8 @@ CREATE TABLE IF NOT EXISTS course (
     title               VARCHAR(20) NOT NULL,
     credit              INT NOT NULL
 );
---ADS: course--
---REGS: course--
+--ADS: prerequisite--
+--REGS: prerequisite--
 CREATE TABLE IF NOT EXISTS prerequisite (
     course_dep          VARCHAR(4),
     course_num          INT,
@@ -268,7 +268,7 @@ CREATE TABLE IF NOT EXISTS prerequisite (
     foreign key (course_dep, course_num) references course(department, course_num),
     foreign key (prereq_dep, prereq_num) references course(department, course_num)
 );
---END OF TABLES FROM DATABASE THAT HAVE BEEN MODIFIED
+--END OF TABLES FROM DATABASE THAT HAVE BEEN MODIFIED--
 
 
 
