@@ -11,10 +11,10 @@ import mysql.connector.cursor
 def connect_db():
     """connect to the mysql database"""
     db = mysql.connector.connect(
-        host="apps23-londono.cgoehxa9ic3y.us-east-1.rds.amazonaws.com",
+        host="amz-integration-phase2.crso3uorc9sy.us-east-1.rds.amazonaws.com",
         user="admin",
-        passwd="youarecooked12!",
-        database="University",
+        passwd="amzamzamz",
+        database="university",
         autocommit=True,
     )
     ##pointer to mysql database

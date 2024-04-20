@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Instructor Dashboard - College Registration System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student-dash.css') }}">
+</head>
+<body>
+    <main>
+        <h2>Dashboard</h2>
+        <p>Welcome, {{ user_info.f_name }} {{ user_info.l_name }}</p>
+        <form action="/logout">
+            <input type="submit" value="Logout" />
+        </form>
+        <h3>Dashboard Options</h3>
+            <ul>
+        <li><a href="/view_info">View Personal Information</a></li>
+        <li><a href="/classes">View My Classes</a></li>
+            </ul>
+    </main>
+</body>
+</html>
