@@ -139,6 +139,10 @@ def roleportal():
     if userrole == "instructor":
 
         return redirect(url_for("instructor_dashboard"))
+    if userrole == "alumni":
+        return redirect(url_for("alumni"))
+    if userrole == "fac_adv":
+        return redirect(url_for("fac_adv"))
 
 
 # Allows prospective users to create an account in the system
@@ -189,6 +193,14 @@ def home():
         return render_template("adminhome.html")
     elif role == "reviewer":
         return render_template("reviewhome.html")
+    elif role == "instructor":
+        return render_template("instructor_dashboard.html")
+    elif role == "grad_stu":
+        return render_template("student_dashboard.html")
+    elif role == "alummi":
+        return render_template("alumni.html")
+    elif role == "fac_adv":
+        return render_template("fac_adv.html")
     else:
         return render_template("applicanthome.html")
 
