@@ -153,9 +153,9 @@ def roleportal():
 
         return redirect(url_for("instructor_dashboard"))
     if userrole == "alumni":
-        return redirect(url_for("alumni"))
+        return redirect(url_for("alumni_dashboard"))
     if userrole == "fac_adv":
-        return redirect(url_for("fac_adv"))
+        return redirect(url_for("advisor_dashboard"))
 
 
 # Allows prospective users to create an account in the system
@@ -218,13 +218,55 @@ def home():
     elif role == "grad_stu":
         return render_template("student_dashboard.html")
     elif role == "alummi":
-        return render_template("alumni.html")
+        return render_template("alumni_dashboard.html")
     elif role == "fac_adv":
-        return render_template("fac_adv.html")
+        return render_template("advisor_dashboard.html")
     else:
         return render_template("applicanthome.html")
 
+@app.route("/student_dashboard", methods=['GET','POST'])
+def student_dashboard():
 
+    if session['role'] == "grad_stu":
+
+        user_info = get_user_info(session['user_id'], connect_db())
+
+        return render_template("student_dashboard.html", user_info = user_info)
+
+    return render_template()
+
+@app.route("/instructor_dashboard", methods=['GET','POST'])
+def instructor_dashboard():
+
+    if session['role'] == "instructor":
+
+        user_info = get_user_info(session['user_id'], connect_db())
+
+        return render_template("instructor_dashboard.html", user_info = user_info)
+
+    return render_template()
+
+@app.route("/advisor_dashboard", methods=['GET','POST'])
+def advisor_dashboard():
+
+    if session['role'] == "fac_adv":
+
+        user_info = get_user_info(session['user_id'], connect_db())
+
+        return render_template("advisor_dashboard.html", user_info = user_info)
+
+    return render_template()
+
+@app.route("/alumni_dashboard", methods=['GET','POST'])
+def alumni_dashboard():
+
+    if session['role'] == "alumni":
+
+        user_info = get_user_info(session['user_id'], connect_db())
+
+        return render_template("alumni_dashboard.html", user_info = user_info)
+
+    return render_template()
 # A section which allows the user to enter, save, correct, and submit
 # all needed information for the application process.
 @app.route("/application", methods=["GET", "POST"])

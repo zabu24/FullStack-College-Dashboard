@@ -156,7 +156,7 @@ cursor.execute(query)
 
 #ALL TABLES HERE ARE FROM APPS AND UNCHANGED#
 query = """
-CREATE TABLE IF NOT EXISTS application (
+CREATE TABLE application (
     `applicationid` int NOT NULL AUTO_INCREMENT, `user_id` int UNIQUE, `status` enum(
         'application incomplete', 'application complete and under review', 'decision'
     ) DEFAULT NULL, `decision` enum(
@@ -166,9 +166,12 @@ CREATE TABLE IF NOT EXISTS application (
 cursor.execute(query)
 
 query = """
-CREATE TABLE IF NOT EXISTS transcript (
-    `transcriptid` int NOT NULL AUTO_INCREMENT, `user_id` int DEFAULT NULL, `transcriptstatus` enum('received', 'not received') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'not received', PRIMARY KEY (`transcriptid`), KEY `user_id` (`user_id`), CONSTRAINT `transcript_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`), CONSTRAINT `transcript_ibfk_2` FOREIGN KEY (`transcriptid`) REFERENCES `application` (`applicationid`)
-) ENGINE = InnoDB AUTO_INCREMENT = 3 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
+CREATE TABLE transcript (
+    transcriptid INTEGER PRIMARY KEY AUTO_INCREMENT,
+    user_id INT,
+    transcriptstatus VARCHAR(255) CHECK(transcriptstatus IN ('received', 'not received')) DEFAULT 'not received',
+    FOREIGN KEY (user_id) REFERENCES user(user_id)
+);
 """
 cursor.execute(query)
 
@@ -180,10 +183,10 @@ CREATE TABLE IF NOT EXISTS recommendationletter (
 cursor.execute(query)
 
 query = """
-CREATE TABLE IF NOT EXISTS reviewform (
-    `reviewid` int NOT NULL AUTO_INCREMENT, `user_id` int DEFAULT NULL, `reviewerid` int UNIQUE, `rating` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `generic` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `credible` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `gas_decision` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `missing_course` varchar(255) DEFAULT NULL, `reasons_reject` VARCHAR(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `reviewer_comment` varchar(255) DEFAULT NULL, `recommended_advisor` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `review_status` varchar(255) DEFAULT NULL, `finaldecision` enum(
+CREATE TABLE reviewform (
+    `reviewid` int NOT NULL AUTO_INCREMENT, `userid` int DEFAULT NULL, `reviewerid` int NOT NULL, `rating` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `generic` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `credible` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `gas_decision` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `missing_course` varchar(255) DEFAULT NULL, `reasons_reject` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `reviewer_comment` varchar(255) DEFAULT NULL, `recommended_advisor` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `review_status` varchar(255) DEFAULT NULL, `finaldecision` enum(
         'reject', 'admit', 'admit with aid', 'undecided'
-    ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'undecided', `timestamp` date DEFAULT NULL, PRIMARY KEY (`reviewid`, `reviewerid`), UNIQUE KEY `unique_reviewerid_user_id` (`reviewerid`, `user_id`), KEY `user_id_index` (`user_id`), CONSTRAINT `reviewform_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`), CONSTRAINT `reviewform_ibfk_2` FOREIGN KEY (`reviewerid`) REFERENCES `user` (`user_id`), CONSTRAINT `reviewform_ibfk_3` FOREIGN KEY (`reviewid`) REFERENCES `application` (`applicationid`)
+    ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'undecided', `timestamp` date DEFAULT NULL, PRIMARY KEY (`reviewid`, `reviewerid`), UNIQUE KEY `unique_reviewerid_userid` (`reviewerid`, `userid`), KEY `userid_index` (`userid`)
 ) ENGINE = InnoDB AUTO_INCREMENT = 3 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
 """
 cursor.execute(query)
