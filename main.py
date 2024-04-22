@@ -83,11 +83,23 @@ def login():
             if "user_id" not in session:
                 session["user_id"] = user["user_id"]
 
-            if "username" not in session:
-                session["username"] = user["username"]
+            if "first_name" not in session:
+                session["first_name"] = user["first_name"]
+
+            if "last_name" not in session:
+                session["last_name"] = user["last_name"]
+
+            if "dob" not in session:
+                session["dob"] = user["dob"]
 
             if "email" not in session:
                 session["email"] = user["email"]
+
+            if "username" not in session:
+                session["username"] = user["username"]
+
+            if "address" not in session:
+                session["address"] = user["address"]
 
             if "role" not in session:
                 session["role"] = user["role"]
