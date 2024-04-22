@@ -1,0 +1,444 @@
+import mysql.connector
+
+db = mysql.connector.connect(
+    host="amz-integration-phase2.crso3uorc9sy.us-east-1.rds.amazonaws.com",
+    user="admin",
+    password="amzamzamz",
+    database="university"
+)
+cursor = db.cursor()
+
+
+cursor.execute("SET FOREIGN_KEY_CHECKS = 0")
+
+table_names = ['alumni', 'course_taken', 'thesis', 'forms', 'graduation_application'
+               'forms_classes', 'program', 'MS_requirements', 'MS_required_courses',
+               'PhD_requirements', 'PhD_required_courses', 'application', 'transcript', 
+               'recommendationletter', 'reviewform', 'priordegrees', 'been_reviewed', 
+               'pre_app', 'schedule', 'enrollment', 'user', 'student', 'course', 
+               'prerequisite']
+
+for name in table_names:
+    query = """DROP TABLE IF EXISTS """ + name + ";"
+    cursor.execute(query)
+
+query = """DROP TABLE IF EXISTS forms_classes;"""
+cursor.execute(query)
+query = """DROP TABLE IF EXISTS graduation_application;"""
+cursor.execute(query)
+
+#ALL TABLES HERE ARE FROM ADS AND UNCHANGED#
+query = """
+    CREATE TABLE IF NOT EXISTS alumni (
+    university_id       VARCHAR(50) NOT NULL,
+    user_id             INTEGER NOT NULL,
+    year_of_graduation  INT(4) NOT NULL,
+    program     VARCHAR(4) NOT NULL,
+    major       VARCHAR(50),
+    gpa                 VARCHAR(50) NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES user (user_id)
+);
+"""
+cursor.execute(query)
+
+query = """
+CREATE TABLE IF NOT EXISTS course_taken (
+    university_id       VARCHAR(50) NOT NULL,
+    dept                VARCHAR(4) NOT NULL,
+    course_num          INT NOT NULL,
+    course_title        VARCHAR(50) NOT NULL,
+    credits             INT NOT NULL,
+    semester_taken      INT NOT NULL,
+    grade               VARCHAR(2)
+);
+"""
+cursor.execute(query)
+
+query = """
+CREATE TABLE IF NOT EXISTS thesis (
+    form_id                            INTEGER PRIMARY KEY AUTO_INCREMENT,
+    thesis                             TEXT,
+    submitted_university_id            VARCHAR(50) NOT NULL,
+    FOREIGN KEY (submitted_university_id) REFERENCES student (uid),  
+    FOREIGN KEY (form_id) REFERENCES forms (form_id)
+);
+"""
+cursor.execute(query)
+
+query = """
+CREATE TABLE IF NOT EXISTS forms (
+    form_id                            INTEGER PRIMARY KEY AUTO_INCREMENT,
+    submitted_university_id            VARCHAR(50) NOT NULL,
+    approved                           BIT DEFAULT 0,
+    FOREIGN KEY (submitted_university_id) REFERENCES student (uid)
+);
+"""
+cursor.execute(query)
+
+query = """
+CREATE TABLE IF NOT EXISTS graduation_application (
+    form_id                            INTEGER PRIMARY KEY AUTO_INCREMENT,
+    submitted_university_id            VARCHAR(50) NOT NULL,
+    approved                           BIT DEFAULT 0,
+    FOREIGN KEY (submitted_university_id) REFERENCES student (uid)
+);
+"""
+cursor.execute(query)
+
+query = """
+CREATE TABLE IF NOT EXISTS forms_classes (
+    form_id             INTEGER,
+    university_id       VARCHAR(50) NOT NULL,
+    dept                VARCHAR(4) NOT NULL,
+    course_num          INT NOT NULL,
+    FOREIGN KEY (dept, course_num) REFERENCES course (department, course_num)
+);
+"""
+cursor.execute(query)
+
+query = """
+CREATE TABLE IF NOT EXISTS program (
+    program_id INT NOT NULL,
+    program_field VARCHAR(50) NOT NULL,
+    program_degree VARCHAR(4) NOT NULL,
+    program_gpa_min FLOAT NOT NULL,
+    credit_hrs INT NOT NULL,
+    credit_hrs_prgm INT NOT NULL,
+    courses_non_prgm INT NOT NULL,
+    below_b INT NOT NULL,
+    thesis BIT NOT NULL
+);
+"""
+cursor.execute(query)
+
+query = """
+CREATE TABLE IF NOT EXISTS MS_requirements(
+    min_gpa                         VARCHAR(50),
+    min_credit_hours                INTEGER,
+    most_courses_outside_CS         INTEGER,
+    most_grades_below_B               INTEGER
+);
+"""
+cursor.execute(query)
+
+query = """
+CREATE TABLE IF NOT EXISTS MS_required_courses(
+    dept                VARCHAR(4) NOT NULL,
+    course_num          INT NOT NULL,
+    course_title        VARCHAR(50) NOT NULL,
+    credits             INT NOT NULL
+);
+"""
+cursor.execute(query)
+
+query = """
+CREATE TABLE IF NOT EXISTS PhD_requirements(
+    min_gpa                         VARCHAR(50),
+    min_credit_hours                INTEGER,
+    min_credits_in_cs               INTEGER,
+    most_grades_below_B             INTEGER,
+    pass_thesis_Defense             BIT NOT NULL DEFAULT 0
+);
+"""
+cursor.execute(query)
+
+query = """
+CREATE TABLE IF NOT EXISTS PhD_required_courses(
+    dept                VARCHAR(4) NOT NULL,
+    course_num          INT NOT NULL,
+    course_title        VARCHAR(50) NOT NULL,
+    credits             INT NOT NULL
+);
+"""
+cursor.execute(query)
+
+#END OF TABLES FROM ADS THAT ARE UNCHANGED#
+
+#ALL TABLES HERE ARE FROM APPS AND UNCHANGED#
+query = """
+CREATE TABLE application (
+    `applicationid` int NOT NULL AUTO_INCREMENT, `user_id` int UNIQUE, `status` enum(
+        'application incomplete', 'application complete and under review', 'decision'
+    ) DEFAULT NULL, `decision` enum(
+        'admit', 'admit with aid', 'reject', 'undecided'
+    ) DEFAULT NULL, `timestamp` date NOT NULL, `firstname` varchar(50) DEFAULT NULL, `lastname` varchar(50) DEFAULT NULL, `address` varchar(255) DEFAULT NULL, `ssn` varchar(255) UNIQUE, `phonenumber` varchar(255) DEFAULT NULL, `degreessought` enum('MS', 'PHD') DEFAULT NULL, `areas_interest` varchar(255) DEFAULT NULL, `priordegrees` enum('BS', 'MS') DEFAULT NULL, `greverbal` varchar(3) DEFAULT NULL, `grequantitative` varchar(3) DEFAULT NULL, `greyearofexam` varchar(4) DEFAULT NULL, `greadvancedscore` varchar(3) DEFAULT NULL, `greadvancedsubject` varchar(255) DEFAULT NULL, `priorwork` varchar(255) DEFAULT NULL, `uid` int UNIQUE, `semester` varchar(10) DEFAULT NULL, `year` varchar(4) DEFAULT NULL, PRIMARY KEY (`applicationid`, `user_id`, `ssn`, `uid`)) ENGINE = InnoDB AUTO_INCREMENT = 4 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
+"""
+cursor.execute(query)
+
+query = """
+CREATE TABLE transcript (
+    transcriptid INTEGER PRIMARY KEY AUTO_INCREMENT,
+    user_id INT,
+    transcriptstatus VARCHAR(255) CHECK(transcriptstatus IN ('received', 'not received')) DEFAULT 'not received',
+    FOREIGN KEY (user_id) REFERENCES user(user_id)
+);
+"""
+cursor.execute(query)
+
+query = """
+CREATE TABLE IF NOT EXISTS recommendationletter (
+    `letterid` int NOT NULL AUTO_INCREMENT, `user_id` int DEFAULT NULL, `rec_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL, `rec_email` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL, `rec_letter` varchar(255) DEFAULT NULL, `status` enum('received', 'not received') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'not received', PRIMARY KEY (`letterid`), KEY `user_id` (`user_id`), CONSTRAINT `recommendationletter_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`)
+) ENGINE = InnoDB AUTO_INCREMENT = 4 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
+"""
+cursor.execute(query)
+
+query = """
+CREATE TABLE reviewform (
+    `reviewid` int NOT NULL AUTO_INCREMENT, `userid` int DEFAULT NULL, `reviewerid` int NOT NULL, `rating` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `generic` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `credible` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `gas_decision` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `missing_course` varchar(255) DEFAULT NULL, `reasons_reject` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `reviewer_comment` varchar(255) DEFAULT NULL, `recommended_advisor` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `review_status` varchar(255) DEFAULT NULL, `finaldecision` enum(
+        'reject', 'admit', 'admit with aid', 'undecided'
+    ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'undecided', `timestamp` date DEFAULT NULL, PRIMARY KEY (`reviewid`, `reviewerid`), UNIQUE KEY `unique_reviewerid_userid` (`reviewerid`, `userid`), KEY `userid_index` (`userid`)
+) ENGINE = InnoDB AUTO_INCREMENT = 3 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
+"""
+cursor.execute(query)
+
+query = """
+CREATE TABLE IF NOT EXISTS priordegrees (
+    `applicationid` int DEFAULT NULL, `user_id` int NOT NULL, `degree_type` enum('BS', 'MS') NOT NULL, `year` varchar(4) DEFAULT NULL, `gpa` varchar(4) DEFAULT NULL, `school` varchar(255) DEFAULT NULL, `major` varchar(100) DEFAULT NULL COMMENT 'New column', PRIMARY KEY (`user_id`, `degree_type`), KEY `applicationid` (`applicationid`), CONSTRAINT `priordegrees_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`), CONSTRAINT `priordegrees_ibfk_2` FOREIGN KEY (`applicationid`) REFERENCES `application` (`applicationid`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
+"""
+cursor.execute(query)
+
+query = """
+CREATE TABLE IF NOT EXISTS been_reviewed (
+    `reviewerid` int NOT NULL, `reviewid` int NOT NULL, PRIMARY KEY (`reviewerid`, `reviewid`), KEY `FK_reviewid` (`reviewid`), CONSTRAINT `FK_reviewerid` FOREIGN KEY (`reviewerid`) REFERENCES `user` (`user_id`), CONSTRAINT `FK_reviewid` FOREIGN KEY (`reviewid`) REFERENCES `application` (`applicationid`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
+"""
+cursor.execute(query)
+
+query = """
+CREATE TABLE IF NOT EXISTS pre_app (
+    `user_id` int NOT NULL AUTO_INCREMENT, `email` varchar(50) NOT NULL, `username` varchar(50) NOT NULL, `password` varchar(50) NOT NULL, `role` enum(
+        'applicant', 'admin', 'reviewer', 'user', 'gs', 'chair'
+    ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'user', PRIMARY KEY (`user_id`, `email`)
+) ENGINE = InnoDB AUTO_INCREMENT = 13 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
+"""
+cursor.execute(query)
+
+#END OF TABLES FROM APPS THAT ARE UNCHANGED#
+
+#ALL TABLES HERE ARE FROM REGS AND UNCHANGED#
+
+
+query = """
+CREATE TABLE IF NOT EXISTS schedule (
+  course_dept   varchar(50) not null,
+  course_num    int(4) not null,
+  schedule_day  varchar(10) CHECK( schedule_day IN ('M', 'T', 'W', 'R', 'F') ) not null,
+  start_time    time CHECK( start_time IN ('15:00', '16:00', '18:00') ) not null,
+  end_time      time CHECK( end_time IN ('17:30', '18:30', '20:30') ) not null,
+  instructor_id INTEGER,
+  room          varchar(50),
+  room_capacity int(4),
+  semester      varchar(10) CHECK( semester IN ('Fall', 'Spring', 'Summer' ) ) not null,
+  year          int(4) not null,
+  crn           VARCHAR(50) GENERATED ALWAYS AS (
+    CONCAT(
+        CAST(ASCII(SUBSTRING(course_dept, 1, 1)) - ASCII('A') + 1 AS CHAR),
+        CAST(ASCII(SUBSTRING(course_dept, 2, 1)) - ASCII('A') + 1 AS CHAR),
+        CAST(ASCII(SUBSTRING(course_dept, 3, 1)) - ASCII('A') + 1 AS CHAR),
+        CAST(ASCII(SUBSTRING(course_dept, 4, 1)) - ASCII('A') + 1 AS CHAR),
+        course_num,
+        CASE semester
+            WHEN 'Fall' THEN '1'
+            WHEN 'Spring' THEN '2'
+            WHEN 'Summer' THEN '3'
+        END,
+        year - 2021
+    )
+  ) STORED,
+  primary key (course_dept, course_num, semester, year),
+  foreign key (course_dept, course_num) references course(department, course_num),
+  foreign key (instructor_id) references user(user_id)
+);
+"""
+cursor.execute(query)
+
+query = """CREATE INDEX idx_crn ON schedule(crn)"""
+cursor.execute(query)
+
+query = """
+CREATE TABLE IF NOT EXISTS enrollment (
+  student_uid  VARCHAR(50) not null,
+  crn          VARCHAR(50) not null,
+  grade        varchar(2) DEFAULT 'IP' CHECK(grade IN ('A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'F', 'IP')),
+  primary key (student_uid, crn),
+  foreign key (student_uid) references student(uid),
+  foreign key (crn) references schedule(crn)
+);
+"""
+cursor.execute(query)
+
+#END OF TABLES FROM REGS THAT ARE UNCHANGED#
+
+#THE FOLLOWING TABLES HAVE BEEN MODIFIED FROM ADS, REGS, APPS#
+#from_what_database: original_table_name#
+
+
+#ADS: user#
+#REGS: user#
+#APPS: user#
+query = """
+CREATE TABLE IF NOT EXISTS user(
+    user_id             INTEGER PRIMARY KEY AUTO_INCREMENT,
+    email               varchar(50)  NOT NULL UNIQUE,
+    username            varchar(50) NOT NULL,
+    password            varchar(50) NOT NULL,
+    first_name          VARCHAR(50),
+    last_name           VARCHAR(50),
+    dob                 date,
+    address             VARCHAR(50),
+    role                VARCHAR(50) CHECK(role IN ('admin', 'grad_sec', 'fac_adv', 'reviewer', 'instructor', 'grad_stu', 'alumni', 'applicant', 'user')) DEFAULT 'user'
+);
+"""
+cursor.execute(query)
+
+#ADS: student#
+#REGS: student#
+query = """
+CREATE TABLE IF NOT EXISTS student(
+    uid                 VARCHAR(50) UNIQUE,
+    user_id             INTEGER UNIQUE,
+    advisor_id          INTEGER,
+    program             VARCHAR(50) CHECK(program IN ('MS', 'PhD')),
+    major               VARCHAR(50),
+    gpa                 VARCHAR(50),
+    cleared             BIT DEFAULT 0
+);
+"""
+cursor.execute(query)
+
+#ADS: course#
+#REGS: course#
+query = """
+CREATE TABLE IF NOT EXISTS course (
+    department          VARCHAR(4) NOT NULL,
+    course_num          INT NOT NULL,
+    title               VARCHAR(50) NOT NULL,
+    credit              INT NOT NULL,
+    primary key (department, course_num)
+);
+"""
+cursor.execute(query)
+
+#ADS: prerequisite#
+#REGS: prerequisite#
+query = """
+CREATE TABLE IF NOT EXISTS prerequisite (
+    course_dep          VARCHAR(4),
+    course_num          INT,
+    prereq_dep          VARCHAR(4),
+    prereq_num          INT NOT NULL,
+    foreign key (course_dep, course_num) references course(department, course_num),
+    foreign key (prereq_dep, prereq_num) references course(department, course_num)
+);
+"""
+cursor.execute(query)
+
+#END OF TABLES FROM DATABASE THAT HAVE BEEN MODIFIED#
+
+#THE FOLLOWING INSERTIONS ARE TEST USER ACCOUNTS FOR EACH ROLE#
+
+query = """
+INSERT INTO user 
+(user_id, email, username, password, first_name, last_name, dob, address, role)
+VALUES
+(1, 'admin@gwu.edu', 'adminuser', 'adminpass', 'fadmin', 'ladmin', '2000-01-01', '123 Admin St., City, State 00000', 'admin')
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO user 
+(user_id, email, username, password, first_name, last_name, dob, address, role)
+VALUES
+(2, 'gradsec@gwu.edu', 'secretaryuser', 'secretarypass', 'fsecretary', 'lsecretary', '2000-01-01', '123 Admin St., City, State 00000', 'grad_sec')
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO user 
+(user_id, email, username, password, first_name, last_name, dob, address, role)
+VALUES
+(3, 'facadv@gwu.edu', 'advisoruser', 'advisorpass', 'fadvisor', 'ladvisor', '2000-01-01', '123 Admin St., City, State 00000', 'fac_adv')
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO user 
+(user_id, email, username, password, first_name, last_name, dob, address, role)
+VALUES
+(4, 'reviewer@gwu.edu', 'revieweruser', 'reviewerpass', 'freviewer', 'lreviewer', '2000-01-01', '123 Admin St., City, State 00000', 'reviewer')
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO user 
+(user_id, email, username, password, first_name, last_name, dob, address, role)
+VALUES
+(5, 'instructor@gwu.edu', 'instructoruser', 'instructorpass', 'finstructor', 'linstructor', '2000-01-01', '123 Admin St., City, State 00000', 'instructor')
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO user 
+(user_id, email, username, password, first_name, last_name, dob, address, role)
+VALUES
+(6, 'MSgradstu@gwu.edu', 'MSgradstuuser', 'MSgradstupass', 'fMSgradstu', 'lMSgradstu', '2000-01-01', '123 Admin St., City, State 00000', 'grad_stu')
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO user 
+(user_id, email, username, password, first_name, last_name, dob, address, role)
+VALUES
+(7, 'PhDgradstu@gwu.edu', 'PhDgradstuuser', 'PhDgradstupass', 'fPhDgradstu', 'lPhDgradstu', '2000-01-01', '123 Admin St., City, State 00000', 'grad_stu')
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO user 
+(user_id, email, username, password, first_name, last_name, dob, address, role)
+VALUES
+(8, 'alumni@gwu.edu', 'alumniuser', 'alumnipass', 'falumni', 'lalumni', '2000-01-01', '123 Admin St., City, State 00000', 'alumni')
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO user 
+(user_id, email, username, password, first_name, last_name, dob, address, role)
+VALUES
+(9, 'applicant@gwu.edu', 'applicantuser', 'applicantpass', 'fapplicant', 'lapplicant', '2000-01-01', '123 Admin St., City, State 00000', 'applicant')
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO user 
+(user_id, email, username, password, first_name, last_name, dob, address, role)
+VALUES
+(10, 'user@gwu.edu', 'useruser', 'userpass', 'fuser', 'luser', '2000-01-01', '123 Admin St., City, State 00000', 'user')
+"""
+cursor.execute(query)
+
+#END OF TEST ACCOUNTS FOR EACH ROLE#
+
+#THE FOLLOWING INSERTIONS ARE TEST STUDENTS#
+
+query = """
+INSERT INTO student 
+(uid, user_id, advisor_id, program, major, gpa, cleared)
+VALUES
+('00000000', 6, 3, 'MS', 'Computer Science', '0.0', 0)
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO student 
+(uid, user_id, advisor_id, program, major, gpa, cleared)
+VALUES
+('00000001', 7, 3, 'PhD', 'Computer Science', '0.0', 0)
+"""
+cursor.execute(query)
+
+#END OF TEST STUDENTS#
+db.commit()
+cursor.close()
+db.close()

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- <link rel="stylesheet" type="text/css" href="/static/style_status.css"> -->
+    <link rel="stylesheet" type="text/css" href="/static/style_student_info.css">
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <link rel="icon" type="image/x-icon" href="/static/images/GW.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Info</title>
+</head>
+
+<body>
+    <div class="container">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <!-- app_info is a tuple of data for each application entry -->
+        <h1 class="appname">{{app_info['lastname']}}, {{app_info['firstname']}}</h1>
+
+        <div class="inner_container">
+            <form action="/gsc_studentinfo?userid={{app_info['userid']}}&reviewerid={{reviewerid}}" method="POST">
+
+                {% if transcript_status == 'received' %}
+                <button class="button button_moving button_moving_color" type="submit" name="Submit"
+                    value="transcript">Transcript</button>
+                <br>
+                {% elif transcript_status == 'not received' %}
+                <button class="button disabled" type="submit" name="Submit" value="transcript"
+                    disabled>Transcript</button>
+                <br>
+                {% else %}
+                <button class="button disabled" type="submit" name="Submit" value="transcript"
+                    disabled>Transcript</button>
+                <br>
+                {% endif %}
+
+                {% if rec_status == 'received' %}
+                <button class="button button_moving button_moving_color" type="submit" name="Submit"
+                    value="rec">Recommendation Letter</button>
+                <br>
+                {% elif rec_status == 'not received' %}
+                <button class="button disabled" type="submit" name="Submit" value="rec" disabled>Recommendation
+                    Letter</button>
+                <br>
+                {% else %}
+                <button class="button disabled" type="submit" name="Submit" value="rec" disabled>Recommendation
+                    Letter</button>
+                <br>
+                {% endif %}
+
+                <button class="button button_moving button_moving_color" type="submit" name="Submit" value="view">View
+                    Application</button>
+                <br>
+                {%if rev_status == 'reviewed'%}
+                <button class="button button_moving button_moving_color" type="submit" name="Submit" value="form">Review
+                    Form</button>
+                <br>
+                {% else %}
+                <button class="button disabled" type="submit" name="Submit" value="form" disabled>Review Form</button>
+                <br>
+                {% endif %}
+            </form>
+        </div>
+        <form action="/gsc_studentinfo?userid={{app_info['userid']}}" method="POST">
+
+            <button class="button button_moving button_moving_color" type="submit" name="Submit" value="return">Return
+            </button>
+        </form>
+    </div>
+    <script type="text/javascript" src="static/scriptapp.js"></script>
+</body>
+
+</html>
