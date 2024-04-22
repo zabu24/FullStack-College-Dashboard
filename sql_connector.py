@@ -14,8 +14,9 @@ cursor.execute("SET FOREIGN_KEY_CHECKS = 0")
 table_names = ['alumni', 'course_taken', 'thesis', 'forms', 'graduation_application'
                'forms_classes', 'program', 'MS_requirements', 'MS_required_courses',
                'PhD_requirements', 'PhD_required_courses', 'application', 'transcript', 
-               'recommendationletter', 'reviewform', 'priordegrees', 'schedule', 'enrollment', 
-               'user', 'student', 'course', 'prerequisite']
+               'recommendationletter', 'reviewform', 'priordegrees', 'been_reviewed', 
+               'pre_app', 'schedule', 'enrollment', 'user', 'student', 'course', 
+               'prerequisite']
 
 for name in table_names:
     query = """DROP TABLE IF EXISTS """ + name + ";"
@@ -166,22 +167,15 @@ cursor.execute(query)
 
 query = """
 CREATE TABLE IF NOT EXISTS transcript (
-    transcriptid INTEGER PRIMARY KEY AUTO_INCREMENT,
-    user_id INT,
-    transcriptstatus VARCHAR(255) CHECK(transcriptstatus IN ('received', 'not received')) DEFAULT 'not received',
-    FOREIGN KEY (user_id) REFERENCES user(user_id)
-);
+    `transcriptid` int NOT NULL AUTO_INCREMENT, `user_id` int DEFAULT NULL, `transcriptstatus` enum('received', 'not received') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'not received', PRIMARY KEY (`transcriptid`), KEY `user_id` (`user_id`), CONSTRAINT `transcript_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`), CONSTRAINT `transcript_ibfk_2` FOREIGN KEY (`transcriptid`) REFERENCES `application` (`applicationid`)
+) ENGINE = InnoDB AUTO_INCREMENT = 3 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
 """
 cursor.execute(query)
 
 query = """
 CREATE TABLE IF NOT EXISTS recommendationletter (
-    letterid INTEGER PRIMARY KEY AUTO_INCREMENT,
-    user_id INT,
-    recname VARCHAR(100) NOT NULL,
-    recemail VARCHAR(100) NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES user(user_id)
-);
+    `letterid` int NOT NULL AUTO_INCREMENT, `user_id` int DEFAULT NULL, `rec_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL, `rec_email` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL, `rec_letter` varchar(255) DEFAULT NULL, `status` enum('received', 'not received') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'not received', PRIMARY KEY (`letterid`), KEY `user_id` (`user_id`), CONSTRAINT `recommendationletter_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`)
+) ENGINE = InnoDB AUTO_INCREMENT = 4 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
 """
 cursor.execute(query)
 
@@ -201,6 +195,21 @@ CREATE TABLE IF NOT EXISTS priordegrees (
 """
 cursor.execute(query)
 
+query = """
+CREATE TABLE IF NOT EXISTS been_reviewed (
+    `reviewerid` int NOT NULL, `reviewid` int NOT NULL, PRIMARY KEY (`reviewerid`, `reviewid`), KEY `FK_reviewid` (`reviewid`), CONSTRAINT `FK_reviewerid` FOREIGN KEY (`reviewerid`) REFERENCES `user` (`user_id`), CONSTRAINT `FK_reviewid` FOREIGN KEY (`reviewid`) REFERENCES `application` (`applicationid`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
+"""
+cursor.execute(query)
+
+query = """
+CREATE TABLE IF NOT EXISTS pre_app (
+    `user_id` int NOT NULL AUTO_INCREMENT, `email` varchar(50) NOT NULL, `username` varchar(50) NOT NULL, `password` varchar(50) NOT NULL, `role` enum(
+        'applicant', 'admin', 'reviewer', 'user', 'gs', 'chair'
+    ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'user', PRIMARY KEY (`user_id`, `email`)
+) ENGINE = InnoDB AUTO_INCREMENT = 13 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
+"""
+cursor.execute(query)
 
 #END OF TABLES FROM APPS THAT ARE UNCHANGED#
 
