@@ -14,7 +14,7 @@ cursor.execute("SET FOREIGN_KEY_CHECKS = 0")
 table_names = ['alumni', 'course_taken', 'thesis', 'forms', 'graduation_application'
                'forms_classes', 'program', 'MS_requirements', 'MS_required_courses',
                'PhD_requirements', 'PhD_required_courses', 'application', 'transcript', 
-               'recommendationletter', 'reviewform', 'schedule', 'enrollment', 
+               'recommendationletter', 'reviewform', 'priordegrees', 'schedule', 'enrollment', 
                'user', 'student', 'course', 'prerequisite']
 
 for name in table_names:
@@ -210,6 +210,14 @@ CREATE TABLE IF NOT EXISTS reviewform (
 ); 
 """
 cursor.execute(query)
+
+query = """
+CREATE TABLE IF NOT EXISTS priordegrees (
+    `applicationid` int DEFAULT NULL, `user_id` int NOT NULL, `degree_type` enum('BS', 'MS') NOT NULL, `year` varchar(4) DEFAULT NULL, `gpa` varchar(4) DEFAULT NULL, `school` varchar(255) DEFAULT NULL, `major` varchar(100) DEFAULT NULL COMMENT 'New column', PRIMARY KEY (`user_id`, `degree_type`), KEY `applicationid` (`applicationid`), CONSTRAINT `priordegrees_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`), CONSTRAINT `priordegrees_ibfk_2` FOREIGN KEY (`applicationid`) REFERENCES `application` (`applicationid`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
+"""
+cursor.execute(query)
+
 
 #END OF TABLES FROM APPS THAT ARE UNCHANGED#
 
