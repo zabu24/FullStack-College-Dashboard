@@ -1541,6 +1541,19 @@ def search_applicant(db, search_term):
     result = cursor.fetchall()
     return result
 
+@app.route("/update_applicant_info", methods=["GET", "POST"])
+def update_applicant_info(db, user_id, new_info):
+    cursor = db.cursor()
+
+    # Update applicant's academic and personal information
+    # Assuming new_info is a dictionary containing the updated information
+    update_query = """
+    UPDATE application
+    SET first_name = %s, last_name = %s, address = %s
+    WHERE user_id = %s;
+    """
+    cursor.execute(update_query, (new_info['first_name'], new_info['last_name'], new_info['address'], user_id))
+    db.commit()
 
 # History of Applications that have been decided, the chair can only view this, but also able to overwrite decisions if wanted
 @app.route("/history", methods=["GET", "POST"])
