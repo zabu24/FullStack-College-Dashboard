@@ -1654,6 +1654,66 @@ def generate_statistics(db, semester=None, year=None, degree_program=None):
     result = cursor.fetchone()
     return result
 
+@app.route("/generate_graduating_students_list", methods=["GET", "POST"])
+def generate_graduating_students_list(db, semester=None, year=None):
+    cursor = db.cursor()
+
+    # Generate the list of graduating students based on semester or year
+    if semester and year:
+        query = """
+        SELECT u.email
+        FROM student s
+        INNER JOIN user u ON s.user_id = u.user_id
+        WHERE s.graduation_semester = %s AND s.graduation_year = %s;
+        """
+        cursor.execute(query, (semester, year))
+    else:
+        return None
+
+    result = cursor.fetchall()
+    return result
+
+@app.route("/generate_alumni_list", methods=["GET", "POST"])
+def generate_alumni_list(db):
+    cursor = db.cursor()
+
+    # Generate the list of alumni and their email addresses
+    query = """
+    SELECT u.email
+    FROM alumni a
+    INNER JOIN user u ON a.user_id = u.user_id;
+    """
+    cursor.execute(query)
+    result = cursor.fetchall()
+    return result
+
+@app.route("/generate_current_students_list", methods=["GET", "POST"])
+def generate_current_students_list(db, degree=None, admit_year=None):
+    cursor = db.cursor()
+
+    # Generate the total list of current students by degree or admit year
+    if degree:
+        query = """
+        SELECT u.email
+        FROM student s
+        INNER JOIN user u ON s.user_id = u.user_id
+        WHERE s.program = %s;
+        """
+        cursor.execute(query, (degree,))
+    elif admit_year:
+        query = """
+        SELECT u.email
+        FROM application a
+        INNER JOIN user u ON a.user_id = u.user_id
+        WHERE a.year = %s;
+        """
+        cursor.execute(query, (admit_year,))
+    else:
+        return None
+
+    result = cursor.fetchall()
+    return result
+
 # History of Applications that have been decided, the chair can only view this, but also able to overwrite decisions if wanted
 @app.route("/history", methods=["GET", "POST"])
 def history():
