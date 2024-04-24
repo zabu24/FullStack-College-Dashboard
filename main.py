@@ -1714,6 +1714,68 @@ def generate_current_students_list(db, degree=None, admit_year=None):
     result = cursor.fetchall()
     return result
 
+@app.route("/change_advisor", methods=["GET", "POST"])
+def change_advisor(db, student_uid, new_advisor_id):
+    cursor = db.cursor()
+
+    # Change the advisor for a student given the student's student number
+    update_query = """
+    UPDATE student
+    SET advisor_id = %s
+    WHERE uid = %s;
+    """
+    cursor.execute(update_query, (new_advisor_id, student_uid))
+    db.commit()
+
+@app.route("/generate_transcript", methods=["GET", "POST"])
+def generate_transcript(db, student_uid):
+    cursor = db.cursor()
+
+    # Generate the transcript for a student given their student number
+    query = """
+    SELECT ct.course_title, ct.credits, ct.grade
+    FROM course_taken ct
+    INNER JOIN student s ON ct.university_id = s.uid
+    WHERE s.uid = %s;
+    """
+    cursor.execute(query, (student_uid,))
+    result = cursor.fetchall()
+    return result
+
+@app.route("/generate_advisees_list", methods=["GET", "POST"])
+def generate_advisees_list(db, advisor_id):
+    cursor = db.cursor()
+
+    # Generate a list of all advisees for a faculty advisor
+    query = """
+    SELECT u.email
+    FROM student s
+    INNER JOIN user u ON s.user_id = u.user_id
+    WHERE s.advisor_id = %s;
+    """
+    cursor.execute(query, (advisor_id,))
+    result = cursor.fetchall()
+    return result
+
+@app.route("/generate_course_roster", methods=["GET", "POST"])
+def generate_course_roster(db, course_dept, course_num):
+    cursor = db.cursor()
+
+    # Generate the course roster (list of students enrolled in a class) for a faculty instructor
+    query = """
+    SELECT u.email
+    FROM enrollment e
+    INNER JOIN user u ON e.student_uid = u.user_id
+    WHERE e.crn = (
+        SELECT crn
+        FROM schedule
+        WHERE course_dept = %s AND course_num = %s
+    );
+    """
+    cursor.execute(query, (course_dept, course_num))
+    result = cursor.fetchall()
+    return result
+
 # History of Applications that have been decided, the chair can only view this, but also able to overwrite decisions if wanted
 @app.route("/history", methods=["GET", "POST"])
 def history():
