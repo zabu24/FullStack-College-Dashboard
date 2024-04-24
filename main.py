@@ -1306,6 +1306,8 @@ def reviewform(user_id):
 def gschome():
     """Sets the final decisions for review forms"""
 
+    
+
     if request.method == "POST":
         new_transcript = request.form.get("new_transcript_status")
         new_decision = request.form.get("new_decision_status")
@@ -1524,6 +1526,20 @@ def transcriptreview():
     return render_template(
         "transcriptreview.html", review_info=get_transcript_info(connect_db())
     )
+@app.route("/search_applicant", methods=["GET", "POST"])
+def search_applicant(db, search_term):
+    cursor = db.cursor()
+
+    # Search for an applicant using their last name or student number
+    query = """
+    SELECT u.email, a.applicationid
+    FROM application a
+    INNER JOIN user u ON a.user_id = u.user_id
+    WHERE u.last_name = %s OR a.uid = %s;
+    """
+    cursor.execute(query, (search_term, search_term))
+    result = cursor.fetchall()
+    return result
 
 
 # History of Applications that have been decided, the chair can only view this, but also able to overwrite decisions if wanted
