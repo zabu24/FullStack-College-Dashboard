@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Information</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student-dash.css') }}">
+</head>
+<body>
+    <main>
+        <h2>User Information</h2>
+        <div class="user-info">
+            <p><strong>User ID:</strong> <span id="userId"></span> {{user_info.uid}}</p>
+
+            <p><strong>First Name:</strong> <span id="firstName"></span> {{user_info.f_name}} </p>
+
+            <p><strong>Last Name:</strong> <span id="lastName"></span> {{user_info.l_name}} </p>
+
+            <p><strong>Email:</strong> <span id="email"></span> {{user_info.email}} </p>
+
+            <p><strong>Password:</strong> <span id="password"> {{user_info.password}} </span></p>
+            
+            <p><strong>Date of Birth:</strong> <span id="dob"></span> {{user_info.dob}} </p>
+            
+            <p><strong>Address:</strong> <span id="address"></span> {{user_info.address}} </p>
+
+            {% if user_info.role == 'Student' %}
+            <p><strong>Program:</strong> {{ user_info.program }}</p>
+
+            <p><strong>Major:</strong> {{ user_info.major }}</p>
+            
+            {% endif %}
+            <br>
+
+            <form action="/update_info/{{user_info.uid}}">
+                <input type="submit" value="Change Personal Information" />
+            </form>
+            <br>
+
+            {% if user_info.role == 'Admin' %}
+            
+            <a href="/transcript/{{ user_info.uid }}">View Transcript</a>
+
+            <button onclick="history.back()">Go Back</button>
+            {% endif %}
+
+            <br>
+
+            <form action="/instructor_dashboard">
+                <a href="{{ url_for('instructor_dashboard') }}">Back to Dashboard</a>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

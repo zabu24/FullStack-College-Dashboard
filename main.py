@@ -1783,5 +1783,134 @@ def history():
 
     return render_template("history.html", applications=get_history(connect_db()))
 
+@app.route('/instructor_courses', methods=['GET'])
+def instructor_courses():
+    if 'user_id' not in session or session.get('role') != 'instructor':
+        flash("Unauthorized access.", "error")
+        return redirect(url_for('login'))
+
+    instructor_id = session['user_id']
+    db = connect_db()
+    try:
+        cursor = db.cursor()
+        cursor.execute("""
+            SELECT s.crn, c.title, s.course_dept, s.course_num, s.semester, s.year
+            FROM schedule s
+            JOIN course c ON s.course_dept = c.department AND s.course_num = c.course_num
+            WHERE s.instructor_id = %s
+        """, (instructor_id,))
+        courses = cursor.fetchall()
+        cursor.close()
+    except Exception as e:
+        db.rollback()
+        flash(f"An error occurred: {e}", "error")
+        return redirect(url_for('instructor_dashboard'))
+    finally:
+        db.close()
+    
+    return render_template('instructor_courses.html', courses=courses)
+
+@app.route('/enter_grades/<int:crn>', methods=['GET', 'POST'])
+def enter_grades(crn):
+    db = connect_db()
+    cursor = db.cursor()
+
+    if request.method == 'POST':
+        # Assume grades are submitted as part of the form data
+        grades = request.form.getlist('grade')
+        student_uids = request.form.getlist('student_uid')
+
+        for student_uid, grade in zip(student_uids, grades):
+            # Only update if grade is not 'IP'
+            if grade != 'IP':
+                cursor.execute("""
+                    UPDATE enrollment
+                    SET grade = %s
+                    WHERE student_uid = %s AND crn = %s
+                """, (grade, student_uid, crn))
+        db.commit()
+        flash("Grades submitted successfully", "success")
+        return redirect(url_for('instructor_courses'))
+
+    # Get students for the selected course
+    cursor.execute("""
+        SELECT e.student_uid, u.first_name, u.last_name, e.grade
+        FROM enrollment e
+        JOIN student s ON e.student_uid = s.uid
+        JOIN user u ON s.user_id = u.user_id
+        WHERE e.crn = %s
+    """, (crn,))
+    students = cursor.fetchall()
+    return render_template('enter_grades.html', students=students, crn=crn)
+
+@app.route('/view_info', methods=['GET'])
+def view_info():
+    if 'user_id' not in session or session.get('role') != 'instructor':
+        flash("Unauthorized access.", "error")
+        return redirect(url_for('login'))
+
+    user_id = session['user_id']
+    db = connect_db()
+    cursor = db.cursor()
+    cursor.execute("SELECT * FROM user WHERE user_id = %s", (user_id,))
+    user_info = cursor.fetchone()
+    return render_template('view_info.html', user_info=user_info)
+
+@app.route('/classes', methods=['GET'])
+def view_classes():
+    if 'user_id' not in session or session.get('role') != 'instructor':
+        flash("Unauthorized access.", "error")
+        return redirect(url_for('login'))
+
+    instructor_id = session['user_id']
+    db = connect_db()
+    cursor = db.cursor()
+    try:
+        cursor.execute("""
+            SELECT s.crn, c.title, c.department, c.course_num, s.semester, s.year
+            FROM schedule s
+            JOIN course c ON s.course_dept = c.department AND s.course_num = c.course_num
+            WHERE s.instructor_id = %s
+        """, (instructor_id,))
+        courses = cursor.fetchall()
+    except Exception as e:
+        flash("An error occurred fetching course data.", "error")
+        courses = []
+    finally:
+        cursor.close()
+        db.close()
+
+    return render_template('classes.html', displayed_courses=courses)
+
+
+@app.route('/update_grade/<int:crn>', methods=['GET', 'POST'])
+def update_grade(crn):
+    if 'user_id' not in session or session.get('role') != 'instructor':
+        flash("Unauthorized access.", "error")
+        return redirect(url_for('login'))
+
+    db = connect_db()
+    cursor = db.cursor()
+
+    if request.method == 'POST':
+        grades = request.form.getlist('grades[]')
+        student_uids = request.form.getlist('crn[]')
+        for grade, uid in zip(grades, student_uids):
+            cursor.execute("""
+                UPDATE enrollment SET grade = %s WHERE crn = %s AND student_uid = %s
+            """, (grade, crn, uid))
+        db.commit()
+        flash("Grades updated successfully.", "success")
+        return redirect(url_for('dashboard'))
+
+    cursor.execute("""
+        SELECT e.student_uid, u.first_name, u.last_name, e.grade, e.crn
+        FROM enrollment e
+        JOIN student s ON e.student_uid = s.uid
+        JOIN user u ON s.user_id = u.user_id
+        WHERE e.crn = %s
+    """, (crn,))
+    transcript_details = cursor.fetchall()
+    return render_template('update_grade.html', transcript_details=transcript_details)
 
 app.run(debug=True, host="0.0.0.0", port=8080)
