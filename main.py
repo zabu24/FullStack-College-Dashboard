@@ -1306,6 +1306,8 @@ def reviewform(user_id):
 def gschome():
     """Sets the final decisions for review forms"""
 
+    
+
     if request.method == "POST":
         new_transcript = request.form.get("new_transcript_status")
         new_decision = request.form.get("new_decision_status")
@@ -1524,7 +1526,255 @@ def transcriptreview():
     return render_template(
         "transcriptreview.html", review_info=get_transcript_info(connect_db())
     )
+@app.route("/search_applicant", methods=["GET", "POST"])
+def search_applicant(db, search_term):
+    cursor = db.cursor()
 
+    # Search for an applicant using their last name or student number
+    query = """
+    SELECT u.email, a.applicationid
+    FROM application a
+    INNER JOIN user u ON a.user_id = u.user_id
+    WHERE u.last_name = %s OR a.uid = %s;
+    """
+    cursor.execute(query, (search_term, search_term))
+    result = cursor.fetchall()
+    return result
+
+@app.route("/update_applicant_info", methods=["GET", "POST"])
+def update_applicant_info(db, user_id, new_info):
+    cursor = db.cursor()
+
+    # Update applicant's academic and personal information
+    # Assuming new_info is a dictionary containing the updated information
+    update_query = """
+    UPDATE application
+    SET first_name = %s, last_name = %s, address = %s
+    WHERE user_id = %s;
+    """
+    cursor.execute(update_query, (new_info['first_name'], new_info['last_name'], new_info['address'], user_id))
+    db.commit()
+
+@app.route("/update_user_info", methods=["GET", "POST"])
+def update_user_info(db, user_id, new_info):
+    cursor = db.cursor()
+
+    # Update user's personal information
+    # Assuming new_info is a dictionary containing the updated information
+    update_query = """
+    UPDATE user
+    SET first_name = %s, last_name = %s, address = %s
+    WHERE user_id = %s;
+    """
+    cursor.execute(update_query, (new_info['first_name'], new_info['last_name'], new_info['address'], user_id))
+    db.commit()
+
+@app.route("/generate_graduate_applicants_list", methods=["GET", "POST"])
+def generate_graduate_applicants_list(db, semester=None, year=None, degree_program=None):
+    cursor = db.cursor()
+
+    # Generate the list of graduate applicants based on semester, year, or degree program
+    if semester and year:
+        query = """
+        SELECT u.email
+        FROM application a
+        INNER JOIN user u ON a.user_id = u.user_id
+        WHERE a.semester = %s AND a.year = %s AND a.degreessought = 'MS' OR a.degreessought = 'PhD';
+        """
+        cursor.execute(query, (semester, year))
+    elif degree_program:
+        query = """
+        SELECT u.email
+        FROM application a
+        INNER JOIN user u ON a.user_id = u.user_id
+        WHERE a.degreessought = %s;
+        """
+        cursor.execute(query, (degree_program,))
+    else:
+        return None
+
+    result = cursor.fetchall()
+    return result
+
+@app.route("/generate_admitted_students_list", methods=["GET", "POST"])
+def generate_admitted_students_list(db, semester=None, year=None, degree_program=None):
+    cursor = db.cursor()
+
+    # Generate the list of admitted students based on semester, year, or degree program
+    if semester and year:
+        query = """
+        SELECT u.email
+        FROM application a
+        INNER JOIN user u ON a.user_id = u.user_id
+        WHERE a.semester = %s AND a.year = %s AND a.decision = 'admit';
+        """
+        cursor.execute(query, (semester, year))
+    elif degree_program:
+        query = """
+        SELECT u.email
+        FROM application a
+        INNER JOIN user u ON a.user_id = u.user_id
+        WHERE a.degreessought = %s AND a.decision = 'admit';
+        """
+        cursor.execute(query, (degree_program,))
+    else:
+        return None
+
+    result = cursor.fetchall()
+    return result
+
+@app.route("/generate_statistics", methods=["GET", "POST"])
+def generate_statistics(db, semester=None, year=None, degree_program=None):
+    cursor = db.cursor()
+
+    # Generate statistics such as total number of applicants, admitted, rejected, and average GRE score for admitted
+    if semester and year:
+        query = """
+        SELECT COUNT(*) AS total_applicants,
+               SUM(CASE WHEN decision = 'admit' THEN 1 ELSE 0 END) AS admitted,
+               SUM(CASE WHEN decision = 'reject' THEN 1 ELSE 0 END) AS rejected,
+               AVG(CASE WHEN decision = 'admit' THEN greverbal + grequantitative ELSE NULL END) AS avg_gre_score
+        FROM application
+        WHERE semester = %s AND year = %s;
+        """
+        cursor.execute(query, (semester, year))
+    elif degree_program:
+        query = """
+        SELECT COUNT(*) AS total_applicants,
+               SUM(CASE WHEN decision = 'admit' THEN 1 ELSE 0 END) AS admitted,
+               SUM(CASE WHEN decision = 'reject' THEN 1 ELSE 0 END) AS rejected,
+               AVG(CASE WHEN decision = 'admit' THEN greverbal + grequantitative ELSE NULL END) AS avg_gre_score
+        FROM application
+        WHERE degreessought = %s;
+        """
+        cursor.execute(query, (degree_program,))
+    else:
+        return None
+
+    result = cursor.fetchone()
+    return result
+
+@app.route("/generate_graduating_students_list", methods=["GET", "POST"])
+def generate_graduating_students_list(db, semester=None, year=None):
+    cursor = db.cursor()
+
+    # Generate the list of graduating students based on semester or year
+    if semester and year:
+        query = """
+        SELECT u.email
+        FROM student s
+        INNER JOIN user u ON s.user_id = u.user_id
+        WHERE s.graduation_semester = %s AND s.graduation_year = %s;
+        """
+        cursor.execute(query, (semester, year))
+    else:
+        return None
+
+    result = cursor.fetchall()
+    return result
+
+@app.route("/generate_alumni_list", methods=["GET", "POST"])
+def generate_alumni_list(db):
+    cursor = db.cursor()
+
+    # Generate the list of alumni and their email addresses
+    query = """
+    SELECT u.email
+    FROM alumni a
+    INNER JOIN user u ON a.user_id = u.user_id;
+    """
+    cursor.execute(query)
+    result = cursor.fetchall()
+    return result
+
+@app.route("/generate_current_students_list", methods=["GET", "POST"])
+def generate_current_students_list(db, degree=None, admit_year=None):
+    cursor = db.cursor()
+
+    # Generate the total list of current students by degree or admit year
+    if degree:
+        query = """
+        SELECT u.email
+        FROM student s
+        INNER JOIN user u ON s.user_id = u.user_id
+        WHERE s.program = %s;
+        """
+        cursor.execute(query, (degree,))
+    elif admit_year:
+        query = """
+        SELECT u.email
+        FROM application a
+        INNER JOIN user u ON a.user_id = u.user_id
+        WHERE a.year = %s;
+        """
+        cursor.execute(query, (admit_year,))
+    else:
+        return None
+
+    result = cursor.fetchall()
+    return result
+
+@app.route("/change_advisor", methods=["GET", "POST"])
+def change_advisor(db, student_uid, new_advisor_id):
+    cursor = db.cursor()
+
+    # Change the advisor for a student given the student's student number
+    update_query = """
+    UPDATE student
+    SET advisor_id = %s
+    WHERE uid = %s;
+    """
+    cursor.execute(update_query, (new_advisor_id, student_uid))
+    db.commit()
+
+@app.route("/generate_transcript", methods=["GET", "POST"])
+def generate_transcript(db, student_uid):
+    cursor = db.cursor()
+
+    # Generate the transcript for a student given their student number
+    query = """
+    SELECT ct.course_title, ct.credits, ct.grade
+    FROM course_taken ct
+    INNER JOIN student s ON ct.university_id = s.uid
+    WHERE s.uid = %s;
+    """
+    cursor.execute(query, (student_uid,))
+    result = cursor.fetchall()
+    return result
+
+@app.route("/generate_advisees_list", methods=["GET", "POST"])
+def generate_advisees_list(db, advisor_id):
+    cursor = db.cursor()
+
+    # Generate a list of all advisees for a faculty advisor
+    query = """
+    SELECT u.email
+    FROM student s
+    INNER JOIN user u ON s.user_id = u.user_id
+    WHERE s.advisor_id = %s;
+    """
+    cursor.execute(query, (advisor_id,))
+    result = cursor.fetchall()
+    return result
+
+@app.route("/generate_course_roster", methods=["GET", "POST"])
+def generate_course_roster(db, course_dept, course_num):
+    cursor = db.cursor()
+
+    # Generate the course roster (list of students enrolled in a class) for a faculty instructor
+    query = """
+    SELECT u.email
+    FROM enrollment e
+    INNER JOIN user u ON e.student_uid = u.user_id
+    WHERE e.crn = (
+        SELECT crn
+        FROM schedule
+        WHERE course_dept = %s AND course_num = %s
+    );
+    """
+    cursor.execute(query, (course_dept, course_num))
+    result = cursor.fetchall()
+    return result
 
 # History of Applications that have been decided, the chair can only view this, but also able to overwrite decisions if wanted
 @app.route("/history", methods=["GET", "POST"])
