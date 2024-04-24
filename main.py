@@ -1596,6 +1596,63 @@ def generate_graduate_applicants_list(db, semester=None, year=None, degree_progr
     result = cursor.fetchall()
     return result
 
+@app.route("/generate_admitted_students_list", methods=["GET", "POST"])
+def generate_admitted_students_list(db, semester=None, year=None, degree_program=None):
+    cursor = db.cursor()
+
+    # Generate the list of admitted students based on semester, year, or degree program
+    if semester and year:
+        query = """
+        SELECT u.email
+        FROM application a
+        INNER JOIN user u ON a.user_id = u.user_id
+        WHERE a.semester = %s AND a.year = %s AND a.decision = 'admit';
+        """
+        cursor.execute(query, (semester, year))
+    elif degree_program:
+        query = """
+        SELECT u.email
+        FROM application a
+        INNER JOIN user u ON a.user_id = u.user_id
+        WHERE a.degreessought = %s AND a.decision = 'admit';
+        """
+        cursor.execute(query, (degree_program,))
+    else:
+        return None
+
+    result = cursor.fetchall()
+    return result
+
+@app.route("/generate_statistics", methods=["GET", "POST"])
+def generate_statistics(db, semester=None, year=None, degree_program=None):
+    cursor = db.cursor()
+
+    # Generate statistics such as total number of applicants, admitted, rejected, and average GRE score for admitted
+    if semester and year:
+        query = """
+        SELECT COUNT(*) AS total_applicants,
+               SUM(CASE WHEN decision = 'admit' THEN 1 ELSE 0 END) AS admitted,
+               SUM(CASE WHEN decision = 'reject' THEN 1 ELSE 0 END) AS rejected,
+               AVG(CASE WHEN decision = 'admit' THEN greverbal + grequantitative ELSE NULL END) AS avg_gre_score
+        FROM application
+        WHERE semester = %s AND year = %s;
+        """
+        cursor.execute(query, (semester, year))
+    elif degree_program:
+        query = """
+        SELECT COUNT(*) AS total_applicants,
+               SUM(CASE WHEN decision = 'admit' THEN 1 ELSE 0 END) AS admitted,
+               SUM(CASE WHEN decision = 'reject' THEN 1 ELSE 0 END) AS rejected,
+               AVG(CASE WHEN decision = 'admit' THEN greverbal + grequantitative ELSE NULL END) AS avg_gre_score
+        FROM application
+        WHERE degreessought = %s;
+        """
+        cursor.execute(query, (degree_program,))
+    else:
+        return None
+
+    result = cursor.fetchone()
+    return result
 
 # History of Applications that have been decided, the chair can only view this, but also able to overwrite decisions if wanted
 @app.route("/history", methods=["GET", "POST"])
