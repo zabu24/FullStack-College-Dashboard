@@ -1555,6 +1555,48 @@ def update_applicant_info(db, user_id, new_info):
     cursor.execute(update_query, (new_info['first_name'], new_info['last_name'], new_info['address'], user_id))
     db.commit()
 
+@app.route("/update_user_info", methods=["GET", "POST"])
+def update_user_info(db, user_id, new_info):
+    cursor = db.cursor()
+
+    # Update user's personal information
+    # Assuming new_info is a dictionary containing the updated information
+    update_query = """
+    UPDATE user
+    SET first_name = %s, last_name = %s, address = %s
+    WHERE user_id = %s;
+    """
+    cursor.execute(update_query, (new_info['first_name'], new_info['last_name'], new_info['address'], user_id))
+    db.commit()
+
+@app.route("/generate_graduate_applicants_list", methods=["GET", "POST"])
+def generate_graduate_applicants_list(db, semester=None, year=None, degree_program=None):
+    cursor = db.cursor()
+
+    # Generate the list of graduate applicants based on semester, year, or degree program
+    if semester and year:
+        query = """
+        SELECT u.email
+        FROM application a
+        INNER JOIN user u ON a.user_id = u.user_id
+        WHERE a.semester = %s AND a.year = %s AND a.degreessought = 'MS' OR a.degreessought = 'PhD';
+        """
+        cursor.execute(query, (semester, year))
+    elif degree_program:
+        query = """
+        SELECT u.email
+        FROM application a
+        INNER JOIN user u ON a.user_id = u.user_id
+        WHERE a.degreessought = %s;
+        """
+        cursor.execute(query, (degree_program,))
+    else:
+        return None
+
+    result = cursor.fetchall()
+    return result
+
+
 # History of Applications that have been decided, the chair can only view this, but also able to overwrite decisions if wanted
 @app.route("/history", methods=["GET", "POST"])
 def history():
