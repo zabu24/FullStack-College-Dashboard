@@ -37,7 +37,7 @@
             </form>
             <br>
 
-            {% if current_user_info.role == 'Admin' %}
+            {% if user_info.role == 'Admin' %}
             
             <a href="/transcript/{{ user_info.uid }}">View Transcript</a>
 
@@ -46,8 +46,8 @@
 
             <br>
 
-            <form action="/dashboard">
-                <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+            <form action="/instructor_dashboard">
+                <a href="{{ url_for('instructor_dashboard') }}">Back to Dashboard</a>
             </form>
         </div>
     </main>
