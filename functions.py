@@ -95,6 +95,37 @@ def add_user(
     return True
 
 
+def get_advisees(user_id: str, db: mysql.connector.connection.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute(f"SELECT * FROM student JOIN user ON student.user_id = user.user_id WHERE student.advisor_id = '{user_id}'")
+
+    list_of_advisees = cursor.fetchall()
+
+    return list_of_advisees
+
+def get_advisee_information(advisee_uid: str, db: mysql.connector.connection.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute(f"SELECT * FROM student JOIN user ON student.user_id = user.user_id WHERE student.uid = '{advisee_uid}'")
+
+    advisee_information = cursor.fetchone()
+
+    return advisee_information
+
+def get_courses_taken(advisee_uid: str, db: mysql.connector.connection.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute(f"SELECT * FROM course_taken WHERE course_taken.university_id = '{advisee_uid}'")
+
+    courses_taken = cursor.fetchall()
+
+    return courses_taken
+
+def get_form_classes(advisee_uid: str, db: mysql.connector.connection.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+
 def get_app_data(user_id: str, db: mysql.connector.connection.MySQLConnection) -> dict:
     """Retrieves all application data for the specified user"""
 

@@ -10,6 +10,10 @@ from functions import (
     degree_info,
     check_email,
     add_user,
+    get_advisees,
+    get_advisee_information,
+    get_courses_taken,
+    get_form_classes,
     get_app_data,
     submit_app,
     clear_session,
@@ -233,7 +237,7 @@ def student_dashboard():
 
         return render_template("student_dashboard.html", user_info = user_info)
 
-    return render_template()
+    return render_template("student_dashboard.html", user_info = user_info)
 
 @app.route("/instructor_dashboard", methods=['GET','POST'])
 def instructor_dashboard():
@@ -244,7 +248,7 @@ def instructor_dashboard():
 
         return render_template("instructor_dashboard.html", user_info = user_info)
 
-    return render_template()
+    return render_template("instructor_dashboard.html", user_info = user_info)
 
 @app.route("/advisor_dashboard", methods=['GET','POST'])
 def advisor_dashboard():
@@ -253,9 +257,24 @@ def advisor_dashboard():
 
         user_info = get_user_info(session['user_id'], connect_db())
 
-        return render_template("advisor_dashboard.html", user_info = user_info)
+        list_of_advisees = get_advisees(session['user_id'], connect_db())
 
-    return render_template()
+        if request.method == 'POST':
+
+            if(request.form.get('selected_advisee_uid')):
+                advisee_uid = request.form.get('selected_advisee_uid')
+
+                advisee_information = get_advisee_information(advisee_uid, connect_db())
+
+                courses_taken = get_courses_taken(advisee_uid, connect_db())
+
+                forms_classes = get_form_classes(advisee_uid, connect_db())
+                
+                return render_template("advisor_dashboard.html", user_info = user_info, advisees = list_of_advisees, advisee_information = advisee_information, courses_taken = courses_taken, forms_classes = forms_classes)
+
+        return render_template("advisor_dashboard.html", user_info = user_info, advisees = list_of_advisees)
+
+    return render_template("advisor_dashboard.html", user_info = user_info, advisees = list_of_advisees)
 
 @app.route("/alumni_dashboard", methods=['GET','POST'])
 def alumni_dashboard():
@@ -266,7 +285,7 @@ def alumni_dashboard():
 
         return render_template("alumni_dashboard.html", user_info = user_info)
 
-    return render_template()
+    return render_template("alumni_dashboard.html", user_info = user_info)
 # A section which allows the user to enter, save, correct, and submit
 # all needed information for the application process.
 @app.route("/application", methods=["GET", "POST"])
