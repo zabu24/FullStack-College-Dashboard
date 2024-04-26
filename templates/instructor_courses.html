@@ -6,6 +6,17 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/student-dash.css') }}">
 </head>
 <body>
+    <nav class="navigation">
+        <div class="logo">
+            <div class="wrapper">
+                <a class="GWhome" href="/roleportal">
+                    <img class="gwlogo" src="static/images/GW.png">
+                </a>
+                <div class="logotext">
+                    <h1 class="nounderline">{{session['role']}}</h1>
+                </div>
+            </div>
+        </div>
     <main>
         <h2>My Courses</h2>
         <ul>

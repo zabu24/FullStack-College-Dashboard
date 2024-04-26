@@ -1932,4 +1932,44 @@ def update_grade(crn):
     transcript_details = cursor.fetchall()
     return render_template('update_grade.html', transcript_details=transcript_details)
 
+
+@app.route('/update_grade_gs', methods=['GET', 'POST'])
+def update_grade_gs():
+    uid = request.args.get('uid')
+
+    if 'role' not in session or (session['role'] != "grad_sec" and session['role'] != "admin"):
+        return redirect(url_for('transcript_detail', uid=uid))
+
+    db = connect_db()
+
+    student_info = get_user_info(uid, connect_db())
+
+    cursor = db.cursor()
+    cursor.execute("SELECT course_dept, schedule.course_num, title, credit, grade, enrollment.crn "
+                   "FROM enrollment "
+                   "JOIN schedule ON enrollment.crn = schedule.crn "
+                   "JOIN course ON course.department = schedule.course_dept AND course.course_num = schedule.course_num "
+                   "WHERE student_uid = %s", (uid,))
+    transcript_details = cursor.fetchall()
+
+    db.close()
+
+    if request.method == 'POST':
+        grades = request.form.getlist('grades[]')
+        crns = request.form.getlist('crn[]')
+
+        db = connect_db()
+        cursor = db.cursor()
+
+        for grade, crn in zip(grades, crns):
+            cursor.execute("UPDATE enrollment SET grade = ? WHERE crn = ? AND student_uid = ?", (grade, crn, uid))
+
+        db.commit()
+        cursor.close()
+        db.close()
+
+        return redirect(url_for('transcript_detail', uid=uid))
+
+    return render_template('update_grade.html', transcript_details=transcript_details, student_info=student_info)
+
 app.run(debug=True, host="0.0.0.0", port=8080)

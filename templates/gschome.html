@@ -26,6 +26,7 @@
         </div>
         {% if session['role'] == 'chair' %}
         <div class="nav-items">
+            <a class="logout" href="/update_grade_gs?uid={{ session['uid'] }}">Update Grades <i class="fa fa-edit"></i></a>
             <a class="logout" href="/roleportal">Home <i class="fa fa-home"></i></a>
             <a class="logout" href="/gschome">Final Review <i class="fa fa-th-large"></i></a>
             <a class="logout" href="/transcriptreview">Transcripts <i class="fa fa-clipboard"></i></a>
@@ -35,6 +36,7 @@
         </div>
         {% else %}
         <div class="nav-items">
+            <a class="logout" href="/update_grade_gs?uid={{ session['uid'] }}">Update Grades <i class="fa fa-edit"></i></a>
             <a class="logout" href="/roleportal">Home <i class="fa fa-home"></i></a>
             <a class="logout" href="/gschome">Final Review <i class="fa-solid fa-magnifying-glass"></i></a>
             <a class="logout" href="/transcriptreview">Transcripts <i class="fa fa-clipboard"></i></a>
@@ -98,6 +100,7 @@
             {% endwith %}
         </div>
     </div>
+
     <script type="text/javascript" src="static/scriptapp.js"></script>
 </body>
 
