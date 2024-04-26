@@ -511,9 +511,15 @@ def submit_app(user_id: str, db: mysql.connector.connection.MySQLConnection) -> 
     print("check:", transcript_check)
 
     if transcript_check:
-        cursor.execute(
-            f"INSERT INTO transcript (user_id, transcriptstatus) VALUES ('{user_id}', 'not received')"
-        )
+
+        cursor.execute(f"SELECT * FROM transcript WHERE transcript.user_id = '{user_id}'")
+
+        transcript_exists = cursor.fetchone()
+
+        if not transcript_exists:
+            cursor.execute(
+                f"INSERT INTO transcript (user_id, transcriptstatus) VALUES ('{user_id}', 'not received')"
+            )
 
     return
 
