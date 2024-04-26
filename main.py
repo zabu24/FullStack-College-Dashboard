@@ -1909,7 +1909,7 @@ def view_classes():
     return render_template('classes.html', displayed_courses=courses)
 
 
-@app.route('/update_grade/<int:crn>', methods=['GET', 'POST'])
+@app.route('/update_grade', methods=['GET', 'POST'])
 def update_grade(crn):
     if 'user_id' not in session or session.get('role') != 'instructor':
         flash("Unauthorized access.", "error")
