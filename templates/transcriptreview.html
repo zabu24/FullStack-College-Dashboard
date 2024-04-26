@@ -65,11 +65,11 @@
                         <p>{{app['lastname']}}, {{app['firstname']}}</p>
                     </td>
                     <td>
-                        <a class="logout" href="/gsc_studentinfo?userid={{app['userid']}}"> View </a>
+                        <a class="logout" href="/gsc_studentinfo?user_id={{app['user_id']}}"> View </a>
                     </td>
                     <td>
                         <form action="/transcriptreview" method="POST">
-                            <input type="hidden" name="userid" value="{{app['userid']}}">
+                            <input type="hidden" name="user_id" value="{{app['user_id']}}">
                             <select class="options" name="new_transcript_status" style="text-transform: capitalize;"
                                 required>
                                 <option value="{{app['transcriptstatus']}}" selected hidden>
