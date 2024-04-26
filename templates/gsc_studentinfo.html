@@ -21,7 +21,7 @@
         <h1 class="appname">{{app_info['lastname']}}, {{app_info['firstname']}}</h1>
 
         <div class="inner_container">
-            <form action="/gsc_studentinfo?userid={{app_info['userid']}}&reviewerid={{reviewerid}}" method="POST">
+            <form action="/gsc_studentinfo?user_id={{app_info['user_id']}}&reviewerid={{reviewerid}}" method="POST">
 
                 {% if transcript_status == 'received' %}
                 <button class="button button_moving button_moving_color" type="submit" name="Submit"
@@ -64,7 +64,7 @@
                 {% endif %}
             </form>
         </div>
-        <form action="/gsc_studentinfo?userid={{app_info['userid']}}" method="POST">
+        <form action="/gsc_studentinfo?user_id={{app_info['user_id']}}" method="POST">
 
             <button class="button button_moving button_moving_color" type="submit" name="Submit" value="return">Return
             </button>
