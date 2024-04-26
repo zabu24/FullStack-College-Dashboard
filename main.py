@@ -11,9 +11,10 @@ from functions import (
     check_email,
     add_user,
     get_advisees,
-    get_advisee_information,
     get_courses_taken,
     get_form_classes,
+    get_student_information,
+    get_university_id,
     get_app_data,
     submit_app,
     clear_session,
@@ -233,11 +234,17 @@ def student_dashboard():
 
     if session['role'] == "grad_stu":
 
-        user_info = get_user_info(session['user_id'], connect_db())
+        uid = get_university_id(session['user_id'], connect_db())
 
-        return render_template("student_dashboard.html", user_info = user_info)
+        student_information = get_student_information(uid, connect_db())
 
-    return render_template("student_dashboard.html", user_info = user_info)
+        courses_taken = get_courses_taken(uid, connect_db())
+
+        form_classes = get_form_classes(uid, connect_db())
+        
+        return render_template("student_dashboard.html", student_information = student_information, courses_taken = courses_taken, form_classes = form_classes)
+
+    return render_template("student_dashboard.html", student_information = student_information, courses_taken = courses_taken, form_classes = form_classes)
 
 @app.route("/instructor_dashboard", methods=['GET','POST'])
 def instructor_dashboard():
@@ -264,7 +271,7 @@ def advisor_dashboard():
             if(request.form.get('selected_advisee_uid')):
                 advisee_uid = request.form.get('selected_advisee_uid')
 
-                advisee_information = get_advisee_information(advisee_uid, connect_db())
+                advisee_information = get_student_information(advisee_uid, connect_db())
 
                 courses_taken = get_courses_taken(advisee_uid, connect_db())
 

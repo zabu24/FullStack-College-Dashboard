@@ -104,27 +104,70 @@ def get_advisees(user_id: str, db: mysql.connector.connection.MySQLConnection) -
 
     return list_of_advisees
 
-def get_advisee_information(advisee_uid: str, db: mysql.connector.connection.MySQLConnection) -> dict:
+def get_university_id(user_id: str, db: mysql.connector.connection.MySQLConnection) -> str:
     cursor = db.cursor(dictionary=True)
 
-    cursor.execute(f"SELECT * FROM student JOIN user ON student.user_id = user.user_id WHERE student.uid = '{advisee_uid}'")
+    cursor.execute(f"SELECT uid FROM student WHERE student.user_id = '{user_id}'")
 
-    advisee_information = cursor.fetchone()
+    uid = cursor.fetchone()
 
-    return advisee_information
+    if not uid:
+        cursor.execute(f"SELECT uid FROM alumni WHERE student.user_id = '{user_id}'")
 
-def get_courses_taken(advisee_uid: str, db: mysql.connector.connection.MySQLConnection) -> dict:
+        uid = cursor.fetchone()
+
+    return uid
+
+
+def get_student_information(uid: str, db: mysql.connector.connection.MySQLConnection) -> dict:
     cursor = db.cursor(dictionary=True)
 
-    cursor.execute(f"SELECT * FROM course_taken WHERE course_taken.university_id = '{advisee_uid}'")
+    query = "SELECT * FROM student JOIN user ON student.user_id = user.user_id WHERE student.uid = %s"
+    parameters = (str(uid),)
 
+    cursor.execute(query, parameters)
+
+    student_information = cursor.fetchone()
+
+    if student_information:
+        return student_information
+
+    return None
+
+def get_courses_taken(uid: str, db: mysql.connector.connection.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    query = "SELECT * FROM course_taken WHERE course_taken.university_id = %s"
+    parameters = (str(uid),)
+
+    cursor.execute(query, parameters)
+    
     courses_taken = cursor.fetchall()
 
     return courses_taken
 
-def get_form_classes(advisee_uid: str, db: mysql.connector.connection.MySQLConnection) -> dict:
+def get_form_classes(uid: str, db: mysql.connector.connection.MySQLConnection) -> dict:
     cursor = db.cursor(dictionary=True)
 
+    query = "SELECT * from forms WHERE forms.submitted_university_id = %s ORDER BY form_id DESC LIMIT 1"
+    parameters = (str(uid),)
+
+    cursor.execute(query, parameters)
+
+    form = cursor.fetchone()
+
+    if not form:
+
+        return None
+    
+    query = "SELECT * FROM forms_classes WHERE forms_classes.submitted_university_id  = %s"
+    parameters = (str(uid),)
+
+    cursor.execute(query, parameters)
+
+    form_classes = cursor.fetchall()
+
+    return form_classes
 
 def get_app_data(user_id: str, db: mysql.connector.connection.MySQLConnection) -> dict:
     """Retrieves all application data for the specified user"""
