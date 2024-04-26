@@ -1,44 +1,66 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Instructor Dashboard - College Registration System</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/student-dash.css') }}">
 </head>
+
 <body>
-    <div class="user-info-container">
-        <div class="user-info-box">
-            <h2>Personal Information</h2>
-            <p><b>Name:</b> {{ first_name }} {{ last_name }}</p>
-            {% if access == 3 %}
-                <p><b>University ID:</b> G{{ university_id }}</p>
-            {% endif %}
-            <p><b>Email:</b> {{ email }}</p>
-            <p><b>Address:</b> {{ address }}</p>
-            <p><button class="edit_button" onclick="open_edit_form()"> Edit? </button></p>
-            <div class="edit_form_popup" id="edit_form">
-                <form class="edit_form_container" action="{{ url_for('advisor_dashboard') }}" method="POST">
-                    Fill in the fields you wish to update.<br><br>
-                    <label for="email"><bold>Email: </bold></label> 
-                    <input type="text" name="email" placeholder="Enter your new email">
-                    <label for="address"><bold>Address: </bold></label> 
-                    <input type="text" name="address" placeholder="Enter your new address">
-                    <button type="submit" class="btn">Update</button>
-                    <button type="submit" class="btn cancel" onclick="close_edit_form()">Close</button>
-                </form>
+    <nav class="navigation">
+        <div class="logo">
+            <div class="wrapper">
+                <a class="GWhome" href="{{ url_for('roleportal') }}">
+                    <img class="gwlogo" src="static/images/GW.png">
+                </a>
+                <div class="logotext">
+                    <h1 class="nounderline">Instructor Dashboard</h1>
+                    <form action="/logout">
+                        <input type="submit" value="Logout" />
+                    </form>
+                </div>
             </div>
         </div>
-    </div>
-    <div class="user-actions-container">
-        <div class="user-actions-box">
-            <h2>Actions</h2>
-            {% if access == 2 %}
-            <form action="{{ url_for('profile', logout = 'True') }}" method="POST">
-                <p><button class="logout-button" type="submit"> Sign Out? </button></p>
-            </form>
-            {% else %}
-            <p><b>Advisor ID:</b> {{ user_id }}</p>
-            {% endif %}    
+    </nav>
+    <main>
+        <div class="user-info-container">
+            <div class="user-info-box">
+                <h2>Personal Information</h2>
+                <p><b>Name:</b> {{ first_name }} {{ last_name }}</p>
+                {% if access == 3 %}
+                <p><b>University ID:</b> G{{ university_id }}</p>
+                {% endif %}
+                <p><b>Email:</b> {{ email }}</p>
+                <p><b>Address:</b> {{ address }}</p>
+                <p><button class="edit_button" onclick="open_edit_form()"> Edit? </button></p>
+                <div class="edit_form_popup" id="edit_form">
+                    <form class="edit_form_container" action="{{ url_for('advisor_dashboard') }}" method="POST">
+                        Fill in the fields you wish to update.<br><br>
+                        <label for="email"><bold>Email: </bold></label>
+                        <input type="text" name="email" placeholder="Enter your new email">
+                        <label for="address"><bold>Address: </bold></label>
+                        <input type="text" name="address" placeholder="Enter your new address">
+                        <button type="submit" class="btn">Update</button>
+                        <button type="submit" class="btn cancel" onclick="close_edit_form()">Close</button>
+                    </form>
+                </div>
+            </div>
         </div>
-    </div>  
+        <div class="user-actions-container">
+            <div class="user-actions-box">
+                <h2>Actions</h2>
+                {% if access == 2 %}
+                <form action="{{ url_for('profile', logout='True') }}" method="POST">
+                    <p><button class="logout-button" type="submit"> Sign Out? </button></p>
+                </form>
+                {% else %}
+                <p><b>Advisor ID:</b> {{ user_id }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </main>
 </body>
+
 </html>

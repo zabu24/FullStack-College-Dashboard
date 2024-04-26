@@ -1,21 +1,43 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
     <title>Instructor Dashboard - College Registration System</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/student-dash.css') }}">
+    <link rel="stylesheet" type="text/css" href="/static/student-dash.css">
 </head>
+
 <body>
+    <nav class="navigation">
+        <div class="logo">
+            <div class="wrapper">
+                <a class="GWhome" href="/roleportal">
+                    <img class="gwlogo" src="static/images/GW.png">
+                </a>
+                <div class="logotext">
+                    <h1 class="nounderline">Instructor Dashboard</h1>
+                </div>
+            </div>
+        </div>
+        <div class="nav-items">
+            <li><a href="/submit_grades">Submit Grades for My Courses</a></li>
+            
+            <form action="/logout">
+                <input type="submit" value="Logout">
+            </form>
+        </div>
+    </nav>
     <main>
-        <h2>Dashboard</h2>
-        <p>Welcome, {{ user_info.f_name }} {{ user_info.l_name }}</p>
-        <form action="/logout">
-            <input type="submit" value="Logout" />
-        </form>
-        <h3>Dashboard Options</h3>
-            <ul>
-        <li><a href="/view_info">View Personal Information</a></li>
-        <li><a href="/classes">View My Classes</a></li>
-            </ul>
+        <div class="dashboard-container">
+            <h2>Dashboard</h2>
+            <p>Welcome, {{ user_info.f_name }} {{ user_info.l_name }}</p>
+            <h3>Dashboard Options</h3>
+            <li><a href="/view_info">View Personal Information</a></li>
+
+            
+            <li><a href="/classes">View My Classes</a></li>
+        </div>
     </main>
+    
 </body>
+
 </html>
