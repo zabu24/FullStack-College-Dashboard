@@ -5,6 +5,8 @@ import PyPDF2
 from datetime import datetime
 from functions import (
     check_login,
+    email_recommenders,
+    refresh_email,
     connect_db,
     save_app,
     degree_info,
@@ -50,6 +52,8 @@ from functions import (
     get_user_role,
     get_prior_degree_info_appid,
     get_review_for_reviewer,
+    get_cac_apps,
+    has_reviewed
 )
 
 
@@ -142,7 +146,7 @@ def roleportal():
 
         return redirect(url_for("userhome"))
 
-    if userrole == "chair":
+    if userrole == "cac":
 
         return redirect(url_for("reviewhome"))
 
@@ -364,8 +368,12 @@ def application():
             # Initialize Prior Degrees to avoid errors
             priordegrees = None
 
-            rec_name = request.form.get("rec_name")
-            rec_email = request.form.get("rec_email")
+            rec_name_one = request.form.get("rec_name_one")
+            rec_email_one = request.form.get("rec_email_one")
+            rec_name_two = request.form.get("rec_name_two")
+            rec_email_two = request.form.get("rec_email_two")
+            rec_name_three = request.form.get("rec_name_three")
+            rec_email_three = request.form.get("rec_email_three")
 
             # Degrees Sought Options Checks
             if degreessought is None:
@@ -410,8 +418,12 @@ def application():
                         greadvancedsubject,
                         semester,
                         year,
-                        rec_name,
-                        rec_email,
+                        rec_name_one,
+                        rec_email_one,
+                        rec_name_two,
+                        rec_email_two,
+                        rec_name_three,
+                        rec_email_three
                     )
                     return render_template(
                         "application.html",
@@ -448,8 +460,12 @@ def application():
                         greadvancedsubject,
                         semester,
                         year,
-                        rec_name,
-                        rec_email,
+                        rec_name_one,
+                        rec_email_one,
+                        rec_name_two,
+                        rec_email_two,
+                        rec_name_three,
+                        rec_email_three
                     )
                 except Exception as e:
                     print("Something went wrong:", e)
@@ -485,8 +501,12 @@ def application():
                         greadvancedsubject,
                         semester,
                         year,
-                        rec_name,
-                        rec_email,
+                        rec_name_one,
+                        rec_email_one,
+                        rec_name_two,
+                        rec_email_two,
+                        rec_name_three,
+                        rec_email_three
                     )
                 except Exception as e:
                     print("Something went wrong:", e)
@@ -865,7 +885,7 @@ def application():
                                     priordegreeinfoBS=get_degrees(user_id)[0],
                                     priordegreeinfoMS=get_degrees(user_id)[1],
                                 )
-                if not all([rec_name, rec_email]):
+                if not all([rec_name_one, rec_email_one]):
                     flash("You must have a recommender", "Failed")
                     return render_template(
                         "application.html",
@@ -881,6 +901,14 @@ def application():
                 )
 
                 flash("Succesfully Submitted!", "Success")
+
+                email_recommenders(user_id, session['first_name'], session['last_name'],
+                                rec_name_one,
+                                rec_email_one,
+                                rec_name_two,
+                                rec_email_two,
+                                rec_name_three,
+                                rec_email_three, connect_db())
 
                 return redirect(url_for("applicanthome"))
 
@@ -991,15 +1019,21 @@ def recommendation():
 
     if request.method == "POST":
 
-        rec_name = request.form.get("rec_name")
-        rec_email = request.form.get("rec_email")
-        rec_letter = request.form.get("rec_letter")
+        rec_name_one = request.form.get("rec_name_one")
+        rec_email_one = request.form.get("rec_email_one")
+        rec_letter_one = request.form.get("rec_letter_one")
+        rec_name_two = request.form.get("rec_name_two")
+        rec_email_two = request.form.get("rec_email_two")
+        rec_letter_two = request.form.get("rec_letter_two")
+        rec_name_three = request.form.get("rec_name_three")
+        rec_email_three = request.form.get("rec_email_three")
+        rec_letter_three = request.form.get("rec_letter_three")
         user_id = session["user_id"]
 
         if "Submit" in request.form:
 
             # Checks for form
-            if not all([rec_name, rec_email, rec_letter]):
+            if not all([rec_name_one, rec_name_one, rec_name_one]):
                 flash("Please fill in all required fields!", "Failed")
                 return redirect(url_for("recommendation"))
             else:
@@ -1008,7 +1042,7 @@ def recommendation():
 
                 updaterec = "UPDATE recommendationletter SET rec_letter = %s, status = 'received' WHERE user_id = %s"
 
-                updaterecvalues = (rec_letter, user_id)
+                updaterecvalues = (rec_name_one, user_id)
 
                 cursor.execute(updaterec, updaterecvalues)
 
@@ -1049,9 +1083,15 @@ def reviewhome():
 
     user_id = session["user_id"]
 
-    return render_template(
-        "reviewhome.html", applications=get_pending_review_apps(user_id, connect_db())
-    )
+    if session['role'] == 'cac':
+        applications = get_cac_apps(user_id, connect_db())
+        reviewed = has_reviewed(user_id, connect_db())
+
+    else:
+        applications = get_pending_review_apps(user_id, connect_db())
+        reviewed = has_reviewed(user_id, connect_db())
+
+    return render_template("reviewhome.html", applications = applications, reviewed = reviewed)
 
 
 # Where an admin is able to view, select for edit, or delete any user within the system
@@ -1171,6 +1211,18 @@ def gsc_studentinfo():
             return redirect(
                 url_for("viewreviewform", applicationid=app_id, reviewerid=reviewerid)
             )
+        elif action == "refresh":
+
+            refresh_email(user_id, connect_db())
+
+            return render_template(
+            "gsc_studentinfo.html",
+            app_info=app_info,
+            rev_status=get_review_status(app_id, connect_db()),
+            transcript_status=get_transcript_status(user_id, connect_db()),
+            rec_status=get_rec_status(user_id, connect_db()),
+            reviewerid=reviewerid,
+            )
         elif action == "return":
             return redirect(url_for("gschome"))
 
@@ -1250,7 +1302,7 @@ def reviewform(user_id):
 
         if "Submit" in request.form:
 
-            if session["role"] == "chair":
+            if session["role"] == "cac":
                 if gas_decision is None:
                     flash("Please make a final decision!", "Failed")
                     return render_template(

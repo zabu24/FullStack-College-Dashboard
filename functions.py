@@ -2,11 +2,22 @@
 these will be all the functions that we need for main.py
 """
 
+from flask import Flask
 import sqlite3
 import random
 import mysql.connector
 import mysql.connector.cursor
 from datetime import datetime
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+import imaplib
+import email
+from email.header import decode_header
+
+sender_email = "amzgwu@gmail.com"
+password = "yosj bbse rxzq pfna"
+imap_server = "imap.gmail.com"
 
 def connect_db():
     """connect to the mysql database"""
@@ -21,6 +32,134 @@ def connect_db():
 
     return db
 
+
+def send_email(user_id: str, first_name: str, last_name: str, receiver_name: str, receiver_email: str, special_code_str: str):
+    sender_email = "amzgwu@gmail.com"
+    password = "yosj bbse rxzq pfna"
+    try:
+        # Create a MIME object
+        message = MIMEMultipart()
+        message["From"] = sender_email
+        message["To"] = receiver_email
+        message["Subject"] = "Recommendation Letter for " + first_name + " " + last_name
+
+        # Add body to the email
+        body = f"Hello " + receiver_name + "\n\nYou have been selected to be a recommender by " + first_name + " " + last_name + ". Please send an email to amzgwu@gmail.com with your recommendation. Include this code in the subject: " + special_code_str + "\n\n\nSincerely,\nAMZ University"
+        message.attach(MIMEText(body, "plain"))
+
+        # Initialize SMTP server
+        server = smtplib.SMTP("smtp.gmail.com", 587)
+        server.starttls()
+        server.login(sender_email, password)
+
+        # Send email
+        server.sendmail(sender_email, receiver_email, message.as_string())
+
+        # Close the SMTP server
+        server.quit()
+    except Exception as e:
+        print("An error occurred:", e)
+
+    return
+
+def email_recommenders(user_id: str, first_name: str, last_name: str, rec_name_one: str, rec_email_one: str, rec_name_two: str, rec_email_two: str, rec_name_three: str, rec_email_three: str, db: mysql.connector.MySQLConnection):
+    cursor = db.cursor(dictionary=True)
+    
+    special_code = datetime.now()
+
+    special_code_str = str(special_code)
+
+    query = "UPDATE recommendationletter SET code = %s WHERE recommendationletter.user_id = %s"
+    parameter = (special_code_str, user_id)
+    cursor.execute(query, parameter)
+    db.commit()
+
+    if rec_name_one and rec_email_one:
+        send_email(user_id, first_name, last_name, rec_name_one, rec_email_one, special_code_str)
+    if rec_name_two and rec_email_two:
+        send_email(user_id, first_name, last_name, rec_name_two, rec_email_two, special_code_str)
+    if rec_name_three and rec_email_three:
+        send_email(user_id, first_name, last_name, rec_name_three, rec_email_three, special_code_str)
+    return
+
+def refresh_email(user_id: str, db: mysql.connector.MySQLConnection):
+    cursor = db.cursor(dictionary=True)
+    sender_email = "amzgwu@gmail.com"
+    password = "yosj bbse rxzq pfna"
+    imap_server = "imap.gmail.com"
+    # Define the list of sender email addresses to filter
+    sender_emails = []
+
+    cursor.execute(f"SELECT * from recommendationletter where user_id = '{user_id}'")
+
+    emails = cursor.fetchone()
+
+    special_code = emails['code']
+
+
+    if emails['rec_email_one']:
+        sender_emails.append(emails['rec_email_one'])
+    if emails['rec_email_two']:
+        sender_emails.append(emails['rec_email_two'])
+    if emails['rec_email_three']:
+        sender_emails.append(emails['rec_email_three'])
+
+    # Connect to the IMAP server
+    mail = imaplib.IMAP4_SSL(imap_server)
+
+    # Login to the account
+    mail.login(sender_email, password)
+
+    # Select the mailbox (inbox in this case)
+    mail.select("inbox")
+
+    rec_num = 0
+
+    # Iterate through each sender email
+    for sender_email in sender_emails:
+
+        rec_num += 1
+        key = 'FROM'
+        value = sender_email
+
+        # Search for emails from the specified sender
+        status, data = mail.search(None, key, value)
+
+        mail_list = data[0].split()
+
+        messages = []
+
+        # Iterate through each email
+        for mail_id in mail_list:
+            # Fetch the email
+            status, data = mail.fetch(mail_id, "(RFC822)")
+            messages.append(data)
+
+        for message in messages[::-1]:
+            for response_part in message:
+                if type(response_part) is tuple:
+                    my_msg = email.message_from_bytes((response_part[1]))
+                    subject_ = my_msg['subject']
+                    from_ = my_msg['from']
+                    body = ""
+                    for part in my_msg.walk():
+                        if part.get_content_type() == 'text/plain':
+                            body += part.get_payload()
+                    if special_code in subject_:
+                        if rec_num == 1:
+                            query = "UPDATE recommendationletter SET rec_letter_one = %s, status_one = 'received' WHERE recommendationletter.user_id = %s"
+                            parameter = (body, user_id)
+                            cursor.execute(query, parameter)
+                        if rec_num == 2:
+                            query = "UPDATE recommendationletter SET rec_letter_two = %s, status_two = 'received' WHERE recommendationletter.user_id = %s"
+                            parameter = (body, user_id)
+                            cursor.execute(query, parameter)
+                        if rec_num == 3:
+                            query = "UPDATE recommendationletter SET rec_letter_three = %s, status_three = 'received' WHERE recommendationletter.user_id = %s"
+                            parameter = (body, user_id)
+                            cursor.execute(query, parameter)
+    mail.logout()
+    db.commit()
 
 def check_login(
     email: str, password: str, db: mysql.connector.connection.MySQLConnection
@@ -242,17 +381,64 @@ def get_pending_review_apps(
     """Retrieves all applications that are pending review"""
     cursor = db.cursor(dictionary=True)
 
-    # cursor.execute(
-    #     f"SELECT * FROM application WHERE applicationid NOT IN (SELECT reviewid FROM been_reviewed WHERE reviewerid = 2) ORDER BY timestamp ASC"
-    # )
+    cursor.execute(f"SELECT * FROM recommendationletter WHERE recommendationletter.user_id = '{user_id}'")
 
-    cursor.execute(
-        f"SELECT * FROM application LEFT JOIN user ON application.user_id = user.user_id LEFT JOIN recommendationletter on application.applicationid = recommendationletter.letterid INNER JOIN transcript ON application.applicationid = transcript.transcriptid WHERE applicationid NOT IN (SELECT reviewid FROM been_reviewed WHERE reviewerid = '{user_id}') AND application.status = 'application complete and under review' AND role = 'applicant' AND transcriptstatus = 'received' AND recommendationletter.status = 'received' ORDER BY timestamp ASC"
-    )
-    apps = cursor.fetchall()
+    rec = cursor.fetchone()
+
+    if rec['rec_email_one'] and not rec['rec_email_two'] and not rec['rec_email_three']:
+        cursor.execute(
+            f"SELECT * FROM application LEFT JOIN user ON application.user_id = user.user_id LEFT JOIN recommendationletter on application.applicationid = recommendationletter.letterid INNER JOIN transcript ON application.applicationid = transcript.transcriptid WHERE applicationid NOT IN (SELECT reviewid FROM been_reviewed WHERE reviewerid = '{user_id}') AND application.status = 'application complete and under review' AND role = 'applicant' AND transcriptstatus = 'received' AND recommendationletter.status_one = 'received' ORDER BY timestamp ASC"
+        )
+        apps = cursor.fetchall()
+    if rec['rec_email_one'] and rec['rec_email_two'] and not rec['rec_email_three']:
+        cursor.execute(
+            f"SELECT * FROM application LEFT JOIN user ON application.user_id = user.user_id LEFT JOIN recommendationletter on application.applicationid = recommendationletter.letterid INNER JOIN transcript ON application.applicationid = transcript.transcriptid WHERE applicationid NOT IN (SELECT reviewid FROM been_reviewed WHERE reviewerid = '{user_id}') AND application.status = 'application complete and under review' AND role = 'applicant' AND transcriptstatus = 'received' AND recommendationletter.status_one = 'received' AND recommendationletter.status_two = 'received' ORDER BY timestamp ASC"
+        )
+        apps = cursor.fetchall()
+    if rec['rec_email_one'] and rec['rec_email_two'] and rec['rec_email_three']:
+        cursor.execute(
+            f"SELECT * FROM application LEFT JOIN user ON application.user_id = user.user_id LEFT JOIN recommendationletter on application.applicationid = recommendationletter.letterid INNER JOIN transcript ON application.applicationid = transcript.transcriptid WHERE applicationid NOT IN (SELECT reviewid FROM been_reviewed WHERE reviewerid = '{user_id}') AND application.status = 'application complete and under review' AND role = 'applicant' AND transcriptstatus = 'received' AND recommendationletter.status_one = 'received' AND recommendationletter.status_two = 'received' AND recommendationletter.status_three = 'received' ORDER BY timestamp ASC"
+        )
+        apps = cursor.fetchall()
 
     return apps
 
+def get_cac_apps(
+    user_id: str, db: mysql.connector.connection.MySQLConnection
+) -> dict:
+    """Retrieves all applications that are pending review"""
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute(f"SELECT * FROM recommendationletter WHERE recommendationletter.user_id = '{user_id}'")
+
+    rec = cursor.fetchone()
+
+    if rec['rec_email_one'] and not rec['rec_email_two'] and not rec['rec_email_three']:
+        cursor.execute(
+            f"SELECT * FROM application LEFT JOIN user ON application.user_id = user.user_id LEFT JOIN recommendationletter on application.applicationid = recommendationletter.letterid INNER JOIN transcript ON application.applicationid = transcript.transcriptid WHERE application.status = 'application complete and under review' AND role = 'applicant' AND transcriptstatus = 'received' AND recommendationletter.status_one = 'received' ORDER BY timestamp ASC"
+        )
+        apps = cursor.fetchall()
+    if rec['rec_email_one'] and rec['rec_email_two'] and not rec['rec_email_three']:
+        cursor.execute(
+            f"SELECT * FROM application LEFT JOIN user ON application.user_id = user.user_id LEFT JOIN recommendationletter on application.applicationid = recommendationletter.letterid INNER JOIN transcript ON application.applicationid = transcript.transcriptid WHERE application.status = 'application complete and under review' AND role = 'applicant' AND transcriptstatus = 'received' AND recommendationletter.status_one = 'received' AND recommendationletter.status_two = 'received' ORDER BY timestamp ASC"
+        )
+        apps = cursor.fetchall()
+    if rec['rec_email_one'] and rec['rec_email_two'] and rec['rec_email_three']:
+        cursor.execute(
+            f"SELECT * FROM application LEFT JOIN user ON application.user_id = user.user_id LEFT JOIN recommendationletter on application.applicationid = recommendationletter.letterid INNER JOIN transcript ON application.applicationid = transcript.transcriptid WHERE application.status = 'application complete and under review' AND role = 'applicant' AND transcriptstatus = 'received' AND recommendationletter.status_one = 'received' AND recommendationletter.status_two = 'received' AND recommendationletter.status_three = 'received' ORDER BY timestamp ASC"
+        )
+        apps = cursor.fetchall()
+
+    return apps
+
+def has_reviewed(user_id: str, db: mysql.connector.connection.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute(f"SELECT * FROM been_reviewed WHERE reviewerid = '{user_id}'")
+
+    reviewer = cursor.fetchall()
+
+    return reviewer
 
 def num_applications(db: mysql.connector.connection.MySQLConnection) -> str:
     """Checks for the current number of applications. Takes the cursor and
@@ -284,8 +470,12 @@ def save_app(
     greadvancedsubject: str,
     semester: str,
     year: str,
-    rec_name: str,
-    rec_email: str,
+    rec_name_one: str,
+    rec_email_one: str,
+    rec_name_two: str,
+    rec_email_two: str,
+    rec_name_three: str,
+    rec_email_three: str
 ) -> None:
     """Saves all current progress from the application form into the application
     table"""
@@ -387,7 +577,7 @@ def save_app(
                                                                                                                      
         """
         cursor.execute(
-            f"INSERT into recommendationletter (user_id, rec_name, rec_email, status) VALUES ('{user_id}', '{rec_name}', '{rec_email}', 'not received')"
+            f"INSERT into recommendationletter (user_id, rec_name_one, rec_email_one, rec_name_two, rec_email_two, rec_name_three, rec_email_three, status_one, status_two, status_three) VALUES ('{user_id}', '{rec_name_one}', '{rec_email_one}', '{rec_name_two}', '{rec_email_two}', '{rec_name_three}', '{rec_email_three}','not received','not received','not received')"
         )
 
     else:
@@ -480,7 +670,7 @@ def save_app(
         """
 
         cursor.execute(
-            f"UPDATE recommendationletter SET rec_name = '{rec_name}', rec_email = '{rec_email}' WHERE user_id = '{user_id}'"
+            f"UPDATE recommendationletter SET rec_name_one = '{rec_name_one}', rec_email_one = '{rec_email_one}', rec_name_two = '{rec_name_two}', rec_email_two = '{rec_email_two}', rec_name_three= '{rec_name_three}', rec_email_three = '{rec_email_three}', WHERE user_id = '{user_id}'"
         )
 
     change_user_role(user_id, "applicant", connect_db())
@@ -536,7 +726,7 @@ def submit_review(
     reviewer_comment,
     recommended_advisor,
     final_decision,
-    db,
+    db: mysql.connector.connection.MySQLConnection
 ):
 
     cursor = db.cursor(dictionary=True)
@@ -904,7 +1094,7 @@ def get_review_info(
     return info
 
 
-def get_review_for_reviewer(app_id, reviewerid, db):
+def get_review_for_reviewer(app_id: str, reviewerid, db: mysql.connector.MySQLConnection):
     cursor = db.cursor(dictionary=True)
     cursor.execute(
         f"SELECT * FROM application LEFT JOIN transcript ON application.applicationid = transcript.transcriptid LEFT JOIN recommendationletter ON application.applicationid = recommendationletter.letterid INNER JOIN reviewform ON application.applicationid = reviewform.reviewid WHERE applicationid = '{app_id}' and reviewerid = '{reviewerid}'"
@@ -955,7 +1145,7 @@ def get_pending_review_form(db: mysql.connector.connection.MySQLConnection) -> d
 
     cursor = db.cursor(dictionary=True)
     cursor.execute(
-        f"SELECT * FROM reviewform INNER JOIN application ON finaldecision = decision and reviewid = applicationid LEFT JOIN transcript ON transcript.transcriptid = applicationid LEFT JOIN recommendationletter ON applicationid = letterid WHERE finaldecision = 'undecided' AND review_status = 'reviewed' AND transcriptstatus = 'received' AND recommendationletter.status = 'received'"
+        f"SELECT * FROM reviewform INNER JOIN application ON finaldecision = decision and reviewid = applicationid LEFT JOIN transcript ON transcript.transcriptid = applicationid LEFT JOIN recommendationletter ON applicationid = letterid WHERE finaldecision = 'undecided' AND review_status = 'reviewed' AND transcriptstatus = 'received' AND recommendationletter.all_recieved = 'received'"
     )
     info = cursor.fetchall()
 
@@ -1046,15 +1236,14 @@ def get_decision(user_id: str, db: mysql.connector.connection.MySQLConnection) -
     return decision["decision"]
 
 
-def get_rec_status(user_id: str, db: mysql.connector.connection.MySQLConnection) -> str:
+def get_rec_status(user_id: str, db: mysql.connector.connection.MySQLConnection) -> dict:
     """Retrieves the recommendation letter status for the given user's application"""
 
     cursor = db.cursor(dictionary=True)
-    cursor.execute(f"SELECT status FROM recommendationletter WHERE user_id = '{user_id}'")
+    cursor.execute(f"SELECT * FROM recommendationletter WHERE user_id = '{user_id}'")
     status = cursor.fetchone()
 
-    return status["status"]
-
+    return status
 
 def get_history(db: mysql.connector.connection.MySQLConnection) -> dict:
     """Retrieves all the decided applications"""
