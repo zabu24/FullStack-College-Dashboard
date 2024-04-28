@@ -301,17 +301,44 @@
                             <br>
                             <details open>
                                 <summary>Recommendation Letter</summary>
+                                {% if user_data['rec_name_one'] %}
+                                    <p>Name: </p>
+                                    <div class="textfield">
+                                        <input type="text" name="rec_name_one" placeholder="Recommender Name"
+                                            value="{{ user_data['rec_name_one'] }}" readonly>
+                                    </div>
+                                    <p>Email: </p>
+                                    <div class="textfield">
+                                        <input type="text" name="rec_email_one" placeholder="Recommender Email"
+                                            value="{{ user_data['rec_email_one'] }}" readonly>
+                                    </div>
+                                {% endif %}
+                                {% if user_data['rec_name_two'] %}
+                                    <p>Name: </p>
+                                    <div class="textfield">
+                                        <input type="text" name="rec_name_two" placeholder="Recommender Name"
+                                            value="{{ user_data['rec_name_two'] }}" readonly>
+                                    </div>
+                                    <p>Email: </p>
+                                    <div class="textfield">
+                                        <input type="text" name="rec_email_two" placeholder="Recommender Email"
+                                            value="{{ user_data['rec_email_two'] }}" readonly>
+                                    </div>
+                                {% endif %}
+                                {% if user_data['rec_name_three'] %}
+                                    <p>Name: </p>
+                                    <div class="textfield">
+                                        <input type="text" name="rec_name_three" placeholder="Recommender Name"
+                                            value="{{ user_data['rec_name_three'] }}" readonly>
+                                    </div>
+                                    <p>Email: </p>
+                                    <div class="textfield">
+                                        <input type="text" name="rec_email_three" placeholder="Recommender Email"
+                                            value="{{ user_data['rec_email_three'] }}" readonly>
+                                    </div>
+                                {% endif %}
 
-                                <p>Name: </p>
-                                <div class="textfield">
-                                    <input type="text" name="rec_name" placeholder="Recommender Name"
-                                        value="{{ user_data['rec_name'] }}" readonly>
-                                </div>
-                                <p>Email: </p>
-                                <div class="textfield">
-                                    <input type="text" name="rec_email" placeholder="Recommender Email"
-                                        value="{{ user_data['rec_email'] }}" readonly>
-                                </div>
+                                
                             </details>
                             <br>
 

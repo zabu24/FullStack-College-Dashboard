@@ -15,18 +15,45 @@
     <div class="container">
         <h1 class="head">Letter of Recomendation</h1>
 
-        <h2>Recommendation</h2>
-        <div class="datafield">
-            <p>Name: <id class="formdata">{{rec_info['rec_name']}}</id>&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp Email:<id
-                    class="formdata">{{rec_info['rec_email']}}</id>
-            </p>
-        </div>
-        <h2>Recommendation Letter</h2>
-        <div class="datafield">
-            <p>&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp<id class="formdata">{{rec_info['rec_letter']}}</id>
-            </p>
-        </div>
-
+        {% if rec_info['rec_email_one'] %}
+            <h2>Recommendation</h2>
+            <div class="datafield">
+                <p>Name: <id class="formdata">{{rec_info['rec_name_one']}}</id>&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp Email:<id
+                        class="formdata">{{rec_info['rec_email_one']}}</id>
+                </p>
+            </div>
+            <h2>Recommendation Letter</h2>
+            <div class="datafield">
+                <p>&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp<id class="formdata">{{rec_info['rec_letter_one']}}</id>
+                </p>
+            </div>
+        {% endif %}
+        {% if rec_info['rec_email_two'] %}
+            <h2>Recommendation</h2>
+            <div class="datafield">
+                <p>Name: <id class="formdata">{{rec_info['rec_name_two']}}</id>&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp Email:<id
+                        class="formdata">{{rec_info['rec_email_two']}}</id>
+                </p>
+            </div>
+            <h2>Recommendation Letter</h2>
+            <div class="datafield">
+                <p>&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp<id class="formdata">{{rec_info['rec_letter_two']}}</id>
+                </p>
+            </div>
+        {% endif %}
+        {% if rec_info['rec_email_three'] %}
+            <h2>Recommendation</h2>
+            <div class="datafield">
+                <p>Name: <id class="formdata">{{rec_info['rec_name_three']}}</id>&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp Email:<id
+                        class="formdata">{{rec_info['rec_email_three']}}</id>
+                </p>
+            </div>
+            <h2>Recommendation Letter</h2>
+            <div class="datafield">
+                <p>&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp<id class="formdata">{{rec_info['rec_letter_three']}}</id>
+                </p>
+            </div>
+        {% endif %}
         <a href="/roleportal">Return</a>
     </div>
     <script type=" text/javascript" src="static/scriptapp.js"></script>

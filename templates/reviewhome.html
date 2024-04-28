@@ -58,6 +58,9 @@
                     <th>Student Folder</th>
                     <th>Transcript</th>
                     <th>Submit</th>
+                    {% if session['role'] == 'cac' %}
+                        <th>Final Decision </th>
+                    {% endif %}
                 </tr>
                 <!-- applications is a tuple of tuples (list of applications) -->
                 <!-- app is a tuple of data for each application entry -->
@@ -79,13 +82,33 @@
                     <td>
                         <p>{{app['transcriptstatus']}}</p>
                     </td>
-                    <td>
-                        <form action="/studentinfo/{{app['user_id']}}" method="POST">
-                            <button class="reviewform" type="submit" name="Submit" value="form">Review
-                                Form <i class="fa-solid fa-file-pdf"></i></button>
-                        </form>
-                        <br>
-                    </td>
+                    {% if app['applicationid'] in reviewed  %}
+                        <td>
+                            {% if review['reviewid'] == app['applicationid'] %}
+                                You Have Already Reviewed
+                            {% else %}  
+                                <form action="/studentinfo/{{app['user_id']}}" method="POST">
+                                    <button class="reviewform" type="submit" name="Submit" value="form">Review
+                                        Form <i class="fa-solid fa-file-pdf"></i></button>
+                                </form>
+                                <br>
+                            {% endif %}
+                        </td>
+                    {% else %}
+                        <td>
+                            <form action="/studentinfo/{{app['user_id']}}" method="POST">
+                                <button class="reviewform" type="submit" name="Submit" value="form">Review
+                                    Form <i class="fa-solid fa-file-pdf"></i></button>
+                            </form>
+                            <br>
+                        </td>
+                    {% endif %}
+                    {% if session['role'] == 'cac' %}
+                        <td>
+                            <a class="logout" href="/viewreviewform/{{app['applicationid']}}?reviewerid={{app['reviewerid']}}">Make Final Decision
+                            </a>
+                        </td>
+                    {% endif %}
                 </tr>
                 {% endfor %}
             </table>

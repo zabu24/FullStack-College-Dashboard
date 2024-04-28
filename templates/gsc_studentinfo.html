@@ -36,21 +36,51 @@
                     disabled>Transcript</button>
                 <br>
                 {% endif %}
+                
 
-                {% if rec_status == 'received' %}
-                <button class="button button_moving button_moving_color" type="submit" name="Submit"
-                    value="rec">Recommendation Letter</button>
-                <br>
-                {% elif rec_status == 'not received' %}
-                <button class="button disabled" type="submit" name="Submit" value="rec" disabled>Recommendation
-                    Letter</button>
-                <br>
-                {% else %}
-                <button class="button disabled" type="submit" name="Submit" value="rec" disabled>Recommendation
-                    Letter</button>
-                <br>
+                {% if rec_status['rec_email_one'] and not rec_status['rec_email_two'] and not rec_status['rec_email_three'] %}
+                    {% if rec_status['status_one'] == 'received'%}
+                        <button class="button button_moving button_moving_color" type="submit" name="Submit"
+                            value="rec">Recommendation Letter</button>
+                        <br>
+                    {% elif rec_status['status_one'] == 'not received' %}
+                        <button class="button disabled" type="submit" name="Submit" value="rec" disabled>Recommendation
+                            Letter</button>
+                        <br>
+                    {% else %}
+                        <button class="button disabled" type="submit" name="Submit" value="rec" disabled>Recommendation
+                            Letter</button>
+                        <br>
+                    {% endif %}
+                {% elif rec_status['rec_email_one'] and rec_status['rec_email_two'] and not rec_status['rec_email_three'] %}
+                    {% if rec_status['status_one'] == 'received' and rec_status['status_two'] == 'received' %}
+                        <button class="button button_moving button_moving_color" type="submit" name="Submit"
+                            value="rec">Recommendation Letter</button>
+                        <br>
+                    {% elif rec_status['status_one'] == 'not received' and  rec_status['status_two'] == 'not_recieved' %}
+                        <button class="button disabled" type="submit" name="Submit" value="rec" disabled>Recommendation
+                            Letter</button>
+                        <br>
+                    {% else %}
+                        <button class="button disabled" type="submit" name="Submit" value="rec" disabled>Recommendation
+                            Letter</button>
+                        <br>
+                    {% endif %}        
+                {% elif rec_status['rec_email_one'] and rec_status['rec_email_two'] and rec_status['rec_email_three'] %}
+                    {% if rec_status['status_one'] == 'received' and rec_status['status_two'] == 'received' and rec_status['status_three'] == 'received' %}
+                        <button class="button button_moving button_moving_color" type="submit" name="Submit"
+                            value="rec">Recommendation Letter</button>
+                        <br>
+                    {% elif rec_status['status_one'] == 'not received' and rec_status['status_two'] == 'not_recieved' and rec_status['status_three'] == 'not_recieved'%}
+                        <button class="button disabled" type="submit" name="Submit" value="rec" disabled>Recommendation
+                            Letter</button>
+                        <br>
+                    {% else %}
+                        <button class="button disabled" type="submit" name="Submit" value="rec" disabled>Recommendation
+                            Letter</button>
+                        <br>
+                    {% endif %}   
                 {% endif %}
-
                 <button class="button button_moving button_moving_color" type="submit" name="Submit" value="view">View
                     Application</button>
                 <br>
@@ -62,6 +92,8 @@
                 <button class="button disabled" type="submit" name="Submit" value="form" disabled>Review Form</button>
                 <br>
                 {% endif %}
+                <button class="button button_moving button_moving_color" type="submit" name="Submit" value="refresh">Refresh</button>
+                <br>
             </form>
         </div>
         <form action="/gsc_studentinfo?user_id={{app_info['user_id']}}" method="POST">
