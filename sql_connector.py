@@ -161,7 +161,7 @@ CREATE TABLE application (
         'application incomplete', 'application complete and under review', 'decision'
     ) DEFAULT NULL, `decision` enum(
         'admit', 'admit with aid', 'reject', 'undecided'
-    ) DEFAULT NULL, `timestamp` date NOT NULL, `firstname` varchar(50) DEFAULT NULL, `lastname` varchar(50) DEFAULT NULL, `address` varchar(255) DEFAULT NULL, `ssn` varchar(255) UNIQUE, `phonenumber` varchar(255) DEFAULT NULL, `degreessought` enum('MS', 'PHD') DEFAULT NULL, `areas_interest` varchar(255) DEFAULT NULL, `priordegrees` enum('BS', 'MS') DEFAULT NULL, `greverbal` varchar(3) DEFAULT NULL, `grequantitative` varchar(3) DEFAULT NULL, `greyearofexam` varchar(4) DEFAULT NULL, `greadvancedscore` varchar(3) DEFAULT NULL, `greadvancedsubject` varchar(255) DEFAULT NULL, `priorwork` varchar(255) DEFAULT NULL, `uid` int UNIQUE, `semester` varchar(10) DEFAULT NULL, `year` varchar(4) DEFAULT NULL, PRIMARY KEY (`applicationid`, `user_id`, `ssn`, `uid`)) ENGINE = InnoDB AUTO_INCREMENT = 4 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
+    ) DEFAULT NULL, `timestamp` date NOT NULL, `firstname` varchar(50) DEFAULT NULL, `lastname` varchar(50) DEFAULT NULL, `address` varchar(255) DEFAULT NULL, `ssn` varchar(255) UNIQUE, `phonenumber` varchar(255) DEFAULT NULL, `degreessought` enum('MS', 'PHD') DEFAULT NULL, `areas_interest` varchar(255) DEFAULT NULL, `priordegrees` enum('BS', 'MS') DEFAULT NULL, `greverbal` varchar(3) DEFAULT NULL, `grequantitative` varchar(3) DEFAULT NULL, `greyearofexam` varchar(4) DEFAULT NULL, `greadvancedscore` varchar(3) DEFAULT NULL, `greadvancedsubject` varchar(255) DEFAULT NULL, `priorwork` varchar(255) DEFAULT NULL, `uid` int UNIQUE, `semester` varchar(10) DEFAULT NULL, `year` varchar(4) DEFAULT NULL, PRIMARY KEY (`applicationid`, `user_id`, `ssn`, `uid`)) ENGINE = InnoDB AUTO_INCREMENT = 1 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
 """
 cursor.execute(query)
 
@@ -177,17 +177,33 @@ cursor.execute(query)
 
 query = """
 CREATE TABLE IF NOT EXISTS recommendationletter (
-    `letterid` int NOT NULL AUTO_INCREMENT, `user_id` int DEFAULT NULL, `rec_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL, `rec_email` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL, `rec_letter` varchar(255) DEFAULT NULL, `status` enum('received', 'not received') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'not received', PRIMARY KEY (`letterid`), KEY `user_id` (`user_id`), CONSTRAINT `recommendationletter_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`)
-) ENGINE = InnoDB AUTO_INCREMENT = 4 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
+    `letterid` int NOT NULL AUTO_INCREMENT, 
+    `user_id` int DEFAULT NULL, 
+    `rec_name_one` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL, 
+    `rec_email_one` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL, 
+    `rec_letter_one` varchar(255) DEFAULT NULL, 
+    `status_one` enum('received', 'not received') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'not received', 
+    `rec_name_two` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL, 
+    `rec_email_two` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL, 
+    `rec_letter_two` varchar(255) DEFAULT NULL, 
+    `status_two` enum('received', 'not received') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'not received', 
+    `rec_name_three` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL, 
+    `rec_email_three` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL, 
+    `rec_letter_three` varchar(255) DEFAULT NULL, 
+    `status_three` enum('received', 'not received') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'not received', 
+    code varchar(100) DEFAULT NULL,
+    all_recieved enum('recieved', 'not received') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'not received', 
+    PRIMARY KEY (`letterid`), KEY `user_id` (`user_id`), CONSTRAINT `recommendationletter_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`)
+) ENGINE = InnoDB AUTO_INCREMENT = 1 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
 """
 cursor.execute(query)
 
 query = """
 CREATE TABLE reviewform (
-    `reviewid` int NOT NULL AUTO_INCREMENT, `userid` int DEFAULT NULL, `reviewerid` int NOT NULL, `rating` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `generic` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `credible` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `gas_decision` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `missing_course` varchar(255) DEFAULT NULL, `reasons_reject` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `reviewer_comment` varchar(255) DEFAULT NULL, `recommended_advisor` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `review_status` varchar(255) DEFAULT NULL, `finaldecision` enum(
+    `reviewid` int NOT NULL AUTO_INCREMENT, `user_id` int DEFAULT NULL, `reviewerid` int NOT NULL, `rating` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `generic` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `credible` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `gas_decision` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `missing_course` varchar(255) DEFAULT NULL, `reasons_reject` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `reviewer_comment` varchar(255) DEFAULT NULL, `recommended_advisor` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `review_status` varchar(255) DEFAULT NULL, `finaldecision` enum(
         'reject', 'admit', 'admit with aid', 'undecided'
-    ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'undecided', `timestamp` date DEFAULT NULL, PRIMARY KEY (`reviewid`, `reviewerid`), UNIQUE KEY `unique_reviewerid_userid` (`reviewerid`, `userid`), KEY `userid_index` (`userid`)
-) ENGINE = InnoDB AUTO_INCREMENT = 3 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
+    ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'undecided', `timestamp` date DEFAULT NULL, PRIMARY KEY (`reviewid`, `reviewerid`), UNIQUE KEY `unique_reviewerid_user_id` (`reviewerid`, `user_id`), KEY `user_id_index` (`user_id`)
+) ENGINE = InnoDB AUTO_INCREMENT = 1 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
 """
 cursor.execute(query)
 
@@ -210,7 +226,7 @@ CREATE TABLE IF NOT EXISTS pre_app (
     `user_id` int NOT NULL AUTO_INCREMENT, `email` varchar(50) NOT NULL, `username` varchar(50) NOT NULL, `password` varchar(50) NOT NULL, `role` enum(
         'applicant', 'admin', 'reviewer', 'user', 'gs', 'chair'
     ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'user', PRIMARY KEY (`user_id`, `email`)
-) ENGINE = InnoDB AUTO_INCREMENT = 13 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
+) ENGINE = InnoDB AUTO_INCREMENT = 1 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
 """
 cursor.execute(query)
 
@@ -287,7 +303,7 @@ CREATE TABLE IF NOT EXISTS user(
     last_name           VARCHAR(50),
     dob                 date,
     address             VARCHAR(50),
-    role                VARCHAR(50) CHECK(role IN ('admin', 'grad_sec', 'fac_adv', 'reviewer', 'instructor', 'grad_stu', 'alumni', 'applicant', 'user')) DEFAULT 'user'
+    role                VARCHAR(50) CHECK(role IN ('admin', 'grad_sec', 'cac', 'fac_adv', 'reviewer', 'instructor', 'grad_stu', 'alumni', 'applicant', 'user')) DEFAULT 'user'
 );
 """
 cursor.execute(query)
@@ -415,6 +431,14 @@ INSERT INTO user
 (user_id, email, username, password, first_name, last_name, dob, address, role)
 VALUES
 (10, 'user@gwu.edu', 'useruser', 'userpass', 'fuser', 'luser', '2000-01-01', '123 Admin St., City, State 00000', 'user')
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO user 
+(user_id, email, username, password, first_name, last_name, dob, address, role)
+VALUES
+(11, 'cac@gwu.edu', 'cacuser', 'cacpass', 'fcac', 'lcac', '2000-01-01', '123 Admin St., City, State 00000', 'cac')
 """
 cursor.execute(query)
 
