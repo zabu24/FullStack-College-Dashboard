@@ -24,7 +24,7 @@
         </div>
         <div class="nav-items">
             <a class="logout" href="/student_dashboard">Home <i class="fa fa-home"></i></a>
-            <a class="logout" href="/register_for_class">Register for Classes <i class="fa fa-th-large"></i></a>
+            <a class="logout" href="/register_for_classes">Register for Classes <i class="fa fa-th-large"></i></a>
             <a class="logout" href="/form_one">Submit Form 1 <i class="fa fa-plus"></i></a>
             <a class="logout" href="/profile">Profile <i class="fa fa-user-circle"></i></a>
             <a class="logout" href="/logout">Logout <i class="fa fa-sign-out"></i></a>
@@ -37,53 +37,105 @@
         <div class="inner_container">
             <h2 class="applicantdata"> Academic Information </h2>
             <div class="container">
-                <div class="box">
-                    <p><b>Name: </b>{{student_information['f_name']}} {{student_information['l_name']}}</p>
-                </div>
+                <p><b>Name: </b>{{student_information['first_name']}} {{student_information['last_name']}}</p>
+                <p><b>University ID: </b>{{student_information['uid']}}</p>
+                <p><b>Advisor ID: </b>{{student_information['advisor_id']}}</p>
+                <p><b>Program: </b>{{student_information['program']}}</p>
+                <p><b>Major: </b>{{student_information['major']}}</p>
+                <p><b>GPA: </b>{{student_information['gpa']}}</p>
+                <p><b>Applied to Graduate: </b>
+                    {% if student_information['cleared'] == 0 %}
+                        No
+                    {% else %}
+                        Yes
+                    {% endif %}</p>
+                <p><b>Cleared to Graduate: </b>
+                    {% if student_information['cleared'] == 0 %}
+                        No
+                    {% else %}
+                        Yes
+                    {% endif %}</p>
+                <p><b>Submitted Form 1: </b>
+                    {% if form_one %}
+                        Yes
+                    {% else %}
+                        No  
+                    {% endif %}</p>
+                <p><b>Form 1 Approved: </b>
+                    {% if form_one['approved'] %}
+                        Yes
+                    {% else %}
+                        No  
+                    {% endif %}</p>
+                <p><b>Cleared to Register: </b>
+                    {% if student_information['advising_hold'] == 0 %}
+                        No
+                    {% else %}
+                        Yes
+                    {% endif %}</p>
             </div>
-
-
-
-            {% if student_information %}
-            <h2 class="applicantdata"> List of All Advisees </h2>
-            <table>
-                <tr>
-                    <th>Name</th>
-                    <th>University ID</th>
-                    <th>Program</th>
-                    <th>Major</th>
-                    <th>GPA</th>
-                    <th>Cleared to Graduate </th>
-                </tr>
-                {% for advisee in advisees %}
-                <tr>
-                    <td>
-                        <p>{{advisee['first_name']}} {{advisee['last_name']}}</p>
-                    </td>
-                    <td>
-                        <p>{{advisee['uid']}}</p>
-                    </td>
-                    <td>
-                        <p>{{advisee['program']}}</p>
-                    </td>
-                    <td>
-                        <p>{{advisee['major']}}</p>
-                    </td>
-                    <td>
-                        <p>{{advisee['gpa']}}</p>
-                    </td>
-                    <td>
-                        <p>
-                            {% if advisee['cleared'] == 0 %}
-                                Not Cleared To Graduate
-                            {% else %}
-                                Cleared To Graduate
-                            {% endif %}
-                        </p>
-                    </td>
-                </tr>
-                {% endfor %}
-            </table>
+            <br>
+            <br>
+            <h2 class="applicantdata"> Current Schedule </h2>
+            {% if courses_taken %}
+                <br>
+                <br>
+                <table>
+                    <tr>
+                        <th>Department</th>
+                        <th>Course Number</th>
+                        <th>Title</th>
+                        <th>Credits</th>
+                        <th>Semester</th>
+                        <th>Year </th>
+                        <th>Grade </th>
+                        <th>CRN </th>
+                        <th>DROP </th>
+                    </tr>
+                    <form action = "/student_dashboard" method = 'POST'>
+                    {% for course in courses_taken %}
+                    <tr>
+                        <td>
+                            <p>{{course['dept']}}</p>
+                        </td>
+                        <td>
+                            <p>{{course['course_num']}}</p>
+                        </td>
+                        <td>
+                            <p>{{course['course_title']}}</p>
+                        </td>
+                        <td>
+                            <p>{{course['credits']}}</p>
+                        </td>
+                        <td>
+                            <p>{{course['semester_taken']}}</p>
+                        </td>
+                        <td>
+                            <p>{{course['year']}}</p>
+                        </td>
+                        <td>
+                            <p>{{course['grade']}}</p>
+                        </td>
+                        <td>
+                            <p>{{course['crn']}}</p>
+                        </td>
+                        <td>
+                            <p>{% if course['grade'] == 'IP' %}
+                                    <input type="checkbox" name = "select_{{course['dept']}}{{course['course_num']}}{{course['crn']}}"> 
+                                {% else %}
+                                    Cannot Drop
+                                {% endif %}
+                            </p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+                <br>
+                <div class="big-button-container">
+                    <center><input type="submit" class="big-button" name="Process" value="Drop"></center>
+                </div>
+            {% else %}
+                Register For Classes!
             {% endif %}
         </div>
         <div class="flash-messages">
@@ -99,6 +151,14 @@
         </div>
     </div>
     <script type="text/javascript" src="static/scriptapp.js"></script>
+    {% if message %}
+        <script>
+            function empty_form(message){
+                alert(message)
+            }
+            empty_form("{{message}}")
+        </script>   
+    {% endif %}
 </body>
 
 </html>
