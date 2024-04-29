@@ -13,6 +13,15 @@
 
 <head>
     <title>Application</title>
+    <style>
+    .hide{
+        display: none;
+    }
+
+    .show{
+        display: block;
+    }
+    </style>
 </head>
 
 
@@ -312,6 +321,22 @@
                             </details>
                             <br>
                             <details open>
+                                <summary>Transcript</summary>
+                                <input type="radio" name="transcript" value="mail" onclick="hidePDF()">
+                                <label for="mail"> Mail</label><br>
+                                <input type="radio" name="transcript" value="email" onclick="hidePDF()">
+                                <label for="email"> Email</label><br>
+                                <input type="radio" name="transcript" value="online" onclick="showPDF()">
+                                <label for="online"> Online</label><br>
+                                
+                                <br>
+                                <div id="pdf" class="hide">
+                                    <input name="usertranscript" type="file" accept="application/pdf" />
+                                </div>
+
+                            </details>
+                            <br>
+                            <details open>
                                 <summary>Recommendation Letter</summary>
 
                                 <p>Name: </p>
@@ -371,6 +396,17 @@
 
     <script type="text/javascript" src="static/scriptapp.js"></script>
 </body>
-
+<script>
+function showPDF(){
+    var pdf = document.getElementById("pdf");
+    pdf.classList.remove('hide');
+    pdf.classList.add('show');
+}
+function hidePDF(){
+    var pdf = document.getElementById("pdf");
+    pdf.classList.remove('show');
+    pdf.classList.add('hide');
+}
+</script>
 
 </html>

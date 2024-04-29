@@ -63,6 +63,12 @@
             </lord-icon>
             <p class="box invisible two">You are Admitted! Welcome to GW!</p>
             <br>
+
+            <form action="{{ url_for('logout', admitted = 'True') }}" method="POST">
+                <button class="button" type="submit" name="admit" value="admit"> Accept?
+                </button>
+            </form>    
+
             {% endif %}
 
             {% if decision == 'reject' %}

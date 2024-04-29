@@ -23,21 +23,24 @@
         <div class="inner_container">
             <form action="/gsc_studentinfo?user_id={{app_info['user_id']}}&reviewerid={{reviewerid}}" method="POST">
 
-                {% if transcript_status == 'received' %}
+                {% if app_info['transcript_submission'] == 'mail' %}
+                    <button class="button button_moving button_moving_color" type="submit" name="Submit"
+                        value="transcript">Transcript</button>
+                    <br>
+                {% elif app_info['transcript_submission'] == 'email' and app_info['transcript_submission_received'] == 'received' %}
+                    <button class="button button_moving button_moving_color" type="submit" name="Submit"
+                        value="transcript">Transcript</button>
+                    <br>
+                {% elif app_info['transcript_submission'] == 'online' and app_info['transcript_submission_received'] == 'received' %}
                 <button class="button button_moving button_moving_color" type="submit" name="Submit"
                     value="transcript">Transcript</button>
-                <br>
-                {% elif transcript_status == 'not received' %}
-                <button class="button disabled" type="submit" name="Submit" value="transcript"
-                    disabled>Transcript</button>
                 <br>
                 {% else %}
                 <button class="button disabled" type="submit" name="Submit" value="transcript"
                     disabled>Transcript</button>
                 <br>
                 {% endif %}
-                
-
+            
                 {% if rec_status['rec_email_one'] and not rec_status['rec_email_two'] and not rec_status['rec_email_three'] %}
                     {% if rec_status['status_one'] == 'received'%}
                         <button class="button button_moving button_moving_color" type="submit" name="Submit"
