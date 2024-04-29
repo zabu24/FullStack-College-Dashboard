@@ -14,10 +14,15 @@ from email.mime.multipart import MIMEMultipart
 import imaplib
 import email
 from email.header import decode_header
+import os
+from werkzeug.utils import secure_filename
 
 sender_email = "amzgwu@gmail.com"
 password = "yosj bbse rxzq pfna"
 imap_server = "imap.gmail.com"
+
+ALLOWED_EXTENSIONS = {'txt', 'pdf', 'png', 'jpg', 'jpeg', 'gif'}
+UPLOAD_FOLDER = '/static/transcript'
 
 def connect_db():
     """connect to the mysql database"""
@@ -32,6 +37,29 @@ def connect_db():
 
     return db
 
+def get_course_catalog(db: mysql.connector.MySQLConnection):
+    cursor = db.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM course LEFT JOIN prerequisite ON course.course_num = prerequisite.course_num")
+    course_catalog = cursor.fetchall()
+    return course_catalog
+
+def admit(user_id: str, db: mysql.connector.MySQLConnection):
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute(f"UPDATE user SET role = 'grad_stu' WHERE user.user_id = '{user_id}'")
+
+    db.commit()
+
+    cursor.execute(f"SELECT * FROM application WHERE application.user_id = '{user_id}'")
+
+    app_data = cursor.fetchone()
+
+    query = "INSERT INTO student (uid, user_id, advisor_id, program, major, gpa, cleared) VALUES (%s, %s, %s, %s, %s, %s, %s)"
+    parameters = (app_data['uid'], user_id, 3, app_data['degreessought'], app_data['areas_interest'], '0.0', 0)
+
+    cursor.execute(query, parameters)
+
+    return
 
 def send_email(user_id: str, first_name: str, last_name: str, receiver_name: str, receiver_email: str, special_code_str: str):
     sender_email = "amzgwu@gmail.com"
@@ -83,10 +111,14 @@ def email_recommenders(user_id: str, first_name: str, last_name: str, rec_name_o
     return
 
 def refresh_email(user_id: str, db: mysql.connector.MySQLConnection):
+
     cursor = db.cursor(dictionary=True)
     sender_email = "amzgwu@gmail.com"
     password = "yosj bbse rxzq pfna"
     imap_server = "imap.gmail.com"
+    static_folder = os.path.join(os.getcwd(), 'static')
+    filepath = os.path.join(static_folder, 'transcript')
+
     # Define the list of sender email addresses to filter
     sender_emails = []
 
@@ -95,7 +127,6 @@ def refresh_email(user_id: str, db: mysql.connector.MySQLConnection):
     emails = cursor.fetchone()
 
     special_code = emails['code']
-
 
     if emails['rec_email_one']:
         sender_emails.append(emails['rec_email_one'])
@@ -121,7 +152,6 @@ def refresh_email(user_id: str, db: mysql.connector.MySQLConnection):
         rec_num += 1
         key = 'FROM'
         value = sender_email
-
         # Search for emails from the specified sender
         status, data = mail.search(None, key, value)
 
@@ -145,6 +175,16 @@ def refresh_email(user_id: str, db: mysql.connector.MySQLConnection):
                     for part in my_msg.walk():
                         if part.get_content_type() == 'text/plain':
                             body += part.get_payload()
+                        elif part.get_content_type() == "application/pdf":
+                            original_filename = part.get_filename()
+                            filename, extension = os.path.splitext(original_filename)
+                            filename_with_user_id = filename + str(user_id) + extension
+                            file_full_path = os.path.join(filepath, filename_with_user_id)
+                            if not os.path.isfile(file_full_path):
+                                with open(file_full_path, 'wb') as fp:
+                                    fp.write(part.get_payload(decode=True))  
+                            save_filename(filename_with_user_id, connect_db())   
+                            update_transcript_submission_received(user_id, connect_db())     
                     if special_code in subject_:
                         if rec_num == 1:
                             query = "UPDATE recommendationletter SET rec_letter_one = %s, status_one = 'received' WHERE recommendationletter.user_id = %s"
@@ -158,8 +198,52 @@ def refresh_email(user_id: str, db: mysql.connector.MySQLConnection):
                             query = "UPDATE recommendationletter SET rec_letter_three = %s, status_three = 'received' WHERE recommendationletter.user_id = %s"
                             parameter = (body, user_id)
                             cursor.execute(query, parameter)
+
+        cursor.execute(f"SELECT * FROM user WHERE user.user_id = '{user_id}'")
+
+        user_email = cursor.fetchone()
+
+        user_email_transcript = user_email['email']
+
+        key = 'FROM'
+        value = user_email_transcript
+        # Search for emails from the specified sender
+        status, data = mail.search(None, key, value)
+
+        mail_list = data[0].split()
+
+        messages = []
+
+        # Iterate through each email
+        for mail_id in mail_list:
+            # Fetch the email
+            status, data = mail.fetch(mail_id, "(RFC822)")
+            messages.append(data)
+
+        for message in messages[::-1]:
+            for response_part in message:
+                if type(response_part) is tuple:
+                    my_msg = email.message_from_bytes((response_part[1]))
+                    subject_ = my_msg['subject']
+                    from_ = my_msg['from']
+                    body = ""
+                    for part in my_msg.walk():
+                        if part.get_content_type() == "application/pdf":
+                            original_filename = part.get_filename()
+                            filename, extension = os.path.splitext(original_filename)
+                            filename_with_user_id = filename + str(user_id) + extension
+                            file_full_path = os.path.join(filepath, filename_with_user_id)
+                            if not os.path.isfile(file_full_path):
+                                with open(file_full_path, 'wb') as fp:
+                                    fp.write(part.get_payload(decode=True))  
+                            save_filename(user_id, filename_with_user_id, connect_db())   
+                            update_transcript_submission_received(user_id, connect_db())
     mail.logout()
     db.commit()
+
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 def check_login(
     email: str, password: str, db: mysql.connector.connection.MySQLConnection
@@ -381,25 +465,10 @@ def get_pending_review_apps(
     """Retrieves all applications that are pending review"""
     cursor = db.cursor(dictionary=True)
 
-    cursor.execute(f"SELECT * FROM recommendationletter WHERE recommendationletter.user_id = '{user_id}'")
-
-    rec = cursor.fetchone()
-
-    if rec['rec_email_one'] and not rec['rec_email_two'] and not rec['rec_email_three']:
-        cursor.execute(
-            f"SELECT * FROM application LEFT JOIN user ON application.user_id = user.user_id LEFT JOIN recommendationletter on application.applicationid = recommendationletter.letterid INNER JOIN transcript ON application.applicationid = transcript.transcriptid WHERE applicationid NOT IN (SELECT reviewid FROM been_reviewed WHERE reviewerid = '{user_id}') AND application.status = 'application complete and under review' AND role = 'applicant' AND transcriptstatus = 'received' AND recommendationletter.status_one = 'received' ORDER BY timestamp ASC"
-        )
-        apps = cursor.fetchall()
-    if rec['rec_email_one'] and rec['rec_email_two'] and not rec['rec_email_three']:
-        cursor.execute(
-            f"SELECT * FROM application LEFT JOIN user ON application.user_id = user.user_id LEFT JOIN recommendationletter on application.applicationid = recommendationletter.letterid INNER JOIN transcript ON application.applicationid = transcript.transcriptid WHERE applicationid NOT IN (SELECT reviewid FROM been_reviewed WHERE reviewerid = '{user_id}') AND application.status = 'application complete and under review' AND role = 'applicant' AND transcriptstatus = 'received' AND recommendationletter.status_one = 'received' AND recommendationletter.status_two = 'received' ORDER BY timestamp ASC"
-        )
-        apps = cursor.fetchall()
-    if rec['rec_email_one'] and rec['rec_email_two'] and rec['rec_email_three']:
-        cursor.execute(
-            f"SELECT * FROM application LEFT JOIN user ON application.user_id = user.user_id LEFT JOIN recommendationletter on application.applicationid = recommendationletter.letterid INNER JOIN transcript ON application.applicationid = transcript.transcriptid WHERE applicationid NOT IN (SELECT reviewid FROM been_reviewed WHERE reviewerid = '{user_id}') AND application.status = 'application complete and under review' AND role = 'applicant' AND transcriptstatus = 'received' AND recommendationletter.status_one = 'received' AND recommendationletter.status_two = 'received' AND recommendationletter.status_three = 'received' ORDER BY timestamp ASC"
-        )
-        apps = cursor.fetchall()
+    cursor.execute(
+        f"SELECT * FROM application LEFT JOIN user ON application.user_id = user.user_id LEFT JOIN recommendationletter on application.applicationid = recommendationletter.letterid INNER JOIN transcript ON application.applicationid = transcript.transcriptid WHERE applicationid NOT IN (SELECT reviewid FROM been_reviewed WHERE reviewerid = '{user_id}') AND application.status = 'application complete and under review' AND role = 'applicant' AND transcriptstatus = 'received' ORDER BY timestamp ASC"
+    )
+    apps = cursor.fetchall()
 
     return apps
 
@@ -409,25 +478,10 @@ def get_cac_apps(
     """Retrieves all applications that are pending review"""
     cursor = db.cursor(dictionary=True)
 
-    cursor.execute(f"SELECT * FROM recommendationletter WHERE recommendationletter.user_id = '{user_id}'")
-
-    rec = cursor.fetchone()
-
-    if rec['rec_email_one'] and not rec['rec_email_two'] and not rec['rec_email_three']:
-        cursor.execute(
-            f"SELECT * FROM application LEFT JOIN user ON application.user_id = user.user_id LEFT JOIN recommendationletter on application.applicationid = recommendationletter.letterid INNER JOIN transcript ON application.applicationid = transcript.transcriptid WHERE application.status = 'application complete and under review' AND role = 'applicant' AND transcriptstatus = 'received' AND recommendationletter.status_one = 'received' ORDER BY timestamp ASC"
-        )
-        apps = cursor.fetchall()
-    if rec['rec_email_one'] and rec['rec_email_two'] and not rec['rec_email_three']:
-        cursor.execute(
-            f"SELECT * FROM application LEFT JOIN user ON application.user_id = user.user_id LEFT JOIN recommendationletter on application.applicationid = recommendationletter.letterid INNER JOIN transcript ON application.applicationid = transcript.transcriptid WHERE application.status = 'application complete and under review' AND role = 'applicant' AND transcriptstatus = 'received' AND recommendationletter.status_one = 'received' AND recommendationletter.status_two = 'received' ORDER BY timestamp ASC"
-        )
-        apps = cursor.fetchall()
-    if rec['rec_email_one'] and rec['rec_email_two'] and rec['rec_email_three']:
-        cursor.execute(
-            f"SELECT * FROM application LEFT JOIN user ON application.user_id = user.user_id LEFT JOIN recommendationletter on application.applicationid = recommendationletter.letterid INNER JOIN transcript ON application.applicationid = transcript.transcriptid WHERE application.status = 'application complete and under review' AND role = 'applicant' AND transcriptstatus = 'received' AND recommendationletter.status_one = 'received' AND recommendationletter.status_two = 'received' AND recommendationletter.status_three = 'received' ORDER BY timestamp ASC"
-        )
-        apps = cursor.fetchall()
+    cursor.execute(
+        f"SELECT * FROM application LEFT JOIN user ON application.user_id = user.user_id LEFT JOIN recommendationletter on application.applicationid = recommendationletter.letterid INNER JOIN transcript ON application.applicationid = transcript.transcriptid WHERE application.status = 'application complete and under review' AND role = 'applicant' AND transcriptstatus = 'received' ORDER BY timestamp ASC"
+    )
+    apps = cursor.fetchall()
 
     return apps
 
@@ -475,7 +529,8 @@ def save_app(
     rec_name_two: str,
     rec_email_two: str,
     rec_name_three: str,
-    rec_email_three: str
+    rec_email_three: str,
+    transcript_submission: str
 ) -> None:
     """Saves all current progress from the application form into the application
     table"""
@@ -515,12 +570,12 @@ def save_app(
         (user_id, status, decision, timestamp, firstname, lastname,
         address, ssn, phonenumber, degreessought, areas_interest, priordegrees,
         greverbal, grequantitative, greyearofexam, greadvancedscore, greadvancedsubject,
-        priorwork, semester, year)
+        priorwork, semester, year, transcript_submission)
         VALUES
         (%s, %s, %s, CURRENT_TIMESTAMP, %s, %s,
         %s, %s, %s, %s, %s, %s,
         %s, %s, %s, %s, %s,
-        %s, %s, %s)
+        %s, %s, %s, %s)
     """
 
         saveinsertappvalues = (
@@ -543,6 +598,7 @@ def save_app(
             priorwork,
             semester,
             year,
+            transcript_submission
         )
 
         cursor.execute(saveinsertapp, saveinsertappvalues)
@@ -598,7 +654,7 @@ def save_app(
         greverbal = %s, grequantitative = %s,
         priorwork = %s, semester = %s, year = %s,
         greyearofexam = %s, greadvancedscore = %s,
-        greadvancedsubject = %s
+        greadvancedsubject = %s, transcript_submission = %s
         WHERE user_id = %s
     """
 
@@ -619,6 +675,7 @@ def save_app(
             greyearofexam,
             greadvancedscore,
             greadvancedsubject,
+            transcript_submission,
             user_id,
         )
 
@@ -678,6 +735,36 @@ def save_app(
     cursor.close()
 
     return
+
+def save_filename(user_id: str, filename: str, db: mysql.connector.MySQLConnection):
+    cursor = db.cursor(dictionary=True)
+
+    query = "UPDATE application SET transcript_filename = %s WHERE application.user_id = %s"
+    parameters = (filename, user_id)
+
+    cursor.execute(query, parameters)
+
+    db.commit()
+def get_filename(user_id: str, db: mysql.connector.MySQLConnection):
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute(f"SELECT * FROM application WHERE application.user_id = '{user_id}'")
+
+    database_filename = cursor.fetchone()
+
+    filename = database_filename['transcript_filename']
+
+    return filename
+
+def update_transcript_submission_received(user_id: str, db: mysql.connector.MySQLConnection):
+    cursor = db.cursor(dictionary=True)
+
+    query = "UPDATE application SET transcript_submission_received = %s WHERE application.user_id = %s"
+    parameters = ('received', user_id)
+
+    cursor.execute(query, parameters)
+
+    db.commit()
 
 
 def submit_app(user_id: str, db: mysql.connector.connection.MySQLConnection) -> None:

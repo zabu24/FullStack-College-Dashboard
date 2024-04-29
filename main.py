@@ -1,12 +1,20 @@
 """ Imports flask, geminiai and Needed functions from functions.py"""
 
 from flask import Flask, flash, session, render_template, redirect, url_for, request
+import os
+from flask import Flask, flash, request, redirect, url_for
+from werkzeug.utils import secure_filename
 import PyPDF2
 from datetime import datetime
 from functions import (
     check_login,
+    admit,
+    update_transcript_submission_received,
     email_recommenders,
     refresh_email,
+    allowed_file,
+    get_filename,
+    get_course_catalog,
     connect_db,
     save_app,
     degree_info,
@@ -18,6 +26,7 @@ from functions import (
     get_student_information,
     get_university_id,
     get_app_data,
+    save_filename,
     submit_app,
     clear_session,
     get_prior_degree_info,
@@ -59,6 +68,9 @@ from functions import (
 
 app = Flask("app")
 app.secret_key = "supersecretkey"
+
+UPLOAD_FOLDER = '/static/transcript'
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
 
 # Page On Load, Login Page : from here one can login or register for a new account
@@ -375,6 +387,10 @@ def application():
             rec_name_three = request.form.get("rec_name_three")
             rec_email_three = request.form.get("rec_email_three")
 
+            # Transcript
+            
+            transcript_submission = request.form.get("transcript")
+
             # Degrees Sought Options Checks
             if degreessought is None:
                 degreessought = None
@@ -423,8 +439,20 @@ def application():
                         rec_name_two,
                         rec_email_two,
                         rec_name_three,
-                        rec_email_three
+                        rec_email_three,
+                        transcript_submission
                     )
+                    if transcript_submission == 'online':
+                        file = request.files['usertranscript']
+                        if file and allowed_file(file.filename):
+                            original_filename = secure_filename(file.filename)
+                            filename, extension = os.path.splitext(original_filename)
+                            filename_with_user_id = filename + str(user_id) + extension
+                            file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename_with_user_id))
+                            save_filename(user_id, filename_with_user_id, connect_db())
+                            update_transcript_submission_received(user_id, connect_db())
+                    elif transcript_submission == 'mail':
+                        update_transcript_submission_received(user_id, connect_db())       
                     return render_template(
                         "application.html",
                         user_data=get_app_data(user_id, connect_db()),
@@ -465,8 +493,20 @@ def application():
                         rec_name_two,
                         rec_email_two,
                         rec_name_three,
-                        rec_email_three
+                        rec_email_three,
+                        transcript_submission
                     )
+                    if transcript_submission == 'online':
+                        file = request.files['usertranscript']
+                        if file and allowed_file(file.filename):
+                            original_filename = secure_filename(file.filename)
+                            filename, extension = os.path.splitext(original_filename)
+                            filename_with_user_id = filename + str(user_id) + extension
+                            file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename_with_user_id))
+                            save_filename(user_id, filename_with_user_id, connect_db())
+                            update_transcript_submission_received(user_id, connect_db())
+                    elif transcript_submission == 'mail':
+                        update_transcript_submission_received(user_id, connect_db())       
                 except Exception as e:
                     print("Something went wrong:", e)
                     flash(e, "Failed")
@@ -506,8 +546,20 @@ def application():
                         rec_name_two,
                         rec_email_two,
                         rec_name_three,
-                        rec_email_three
+                        rec_email_three,
+                        transcript_submission
                     )
+                    if transcript_submission == 'online':
+                        file = request.files['usertranscript']
+                        if file and allowed_file(file.filename):
+                            original_filename = secure_filename(file.filename)
+                            filename, extension = os.path.splitext(original_filename)
+                            filename_with_user_id = filename + str(user_id) + extension
+                            file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename_with_user_id))
+                            save_filename(user_id, filename_with_user_id, connect_db())
+                            update_transcript_submission_received(user_id, connect_db())
+                    elif transcript_submission == 'mail':
+                        update_transcript_submission_received(user_id, connect_db())   
                 except Exception as e:
                     print("Something went wrong:", e)
                     flash(e, "Failed")
@@ -1090,6 +1142,7 @@ def reviewhome():
     else:
         applications = get_pending_review_apps(user_id, connect_db())
         reviewed = has_reviewed(user_id, connect_db())
+        
 
     return render_template("reviewhome.html", applications = applications, reviewed = reviewed)
 
@@ -1164,7 +1217,29 @@ def studentinfo(user_id):
         action = request.form.get("Submit")
 
         if action == "transcript":
-            return redirect("/static/transcript/transcript2.pdf")
+            if app_info['transcript_submission'] == 'mail':
+                return redirect("/static/transcript/transcript2.pdf")
+            elif app_info['transcript_submission'] == 'email':
+                static_folder = os.path.join(os.getcwd(), 'static')
+                filepath = os.path.join(static_folder, 'transcript')
+
+                filename = get_filename(user_id, connect_db())
+
+                files_in_folder = os.listdir(filepath)
+
+                for file_in_folder in files_in_folder:
+                    if file_in_folder == filename:
+                        return redirect("/static/transcript/" + filename)
+            elif app_info['transcript_submission'] == 'online':
+                static_folder = os.path.join(os.getcwd(), 'static')
+                filepath = os.path.join(static_folder, 'transcript')
+
+                filename = get_filename(user_id, connect_db())
+
+                files_in_folder = os.listdir(filepath)
+                for file_in_folder in files_in_folder:
+                    if file_in_folder == filename:
+                        return redirect("/static/transcript/" + filename)
         elif action == "rec":
             return redirect(url_for("recommendationletter", user_id=user_id))
         elif action == "view":
@@ -1202,7 +1277,29 @@ def gsc_studentinfo():
         action = request.form.get("Submit")
 
         if action == "transcript":
-            return redirect("/static/transcript/transcript2.pdf")
+            if app_info['transcript_submission'] == 'mail':
+                return redirect("/static/transcript/transcript2.pdf")
+            elif app_info['transcript_submission'] == 'email':
+                static_folder = os.path.join(os.getcwd(), 'static')
+                filepath = os.path.join(static_folder, 'transcript')
+
+                filename = get_filename(user_id, connect_db())
+
+                files_in_folder = os.listdir(filepath)
+
+                for file_in_folder in files_in_folder:
+                    if file_in_folder == filename:
+                        return redirect("/static/transcript/" + filename)
+            elif app_info['transcript_submission'] == 'online':
+                static_folder = os.path.join(os.getcwd(), 'static')
+                filepath = os.path.join(static_folder, 'transcript')
+
+                filename = get_filename(user_id, connect_db())
+
+                files_in_folder = os.listdir(filepath)
+                for file_in_folder in files_in_folder:
+                    if file_in_folder == filename:
+                        return redirect("/static/transcript/" + filename)
         elif action == "rec":
             return redirect(url_for("recommendationletter", user_id=user_id))
         elif action == "view":
@@ -1432,6 +1529,11 @@ def status():
 def logout():
     """Cleans up session variables : username , email, role, question_history, and response_history when logout is pressed"""
 
+    admitted = request.args.get('admitted')
+
+    if admitted:
+        admit(session['user_id'], connect_db())
+
     clear_session(session)
 
     if request.method == "POST":
@@ -1511,6 +1613,11 @@ def voiceassistant():
     else:
         return redirect(request.referrer)
 
+@app.route("/form_one", methods = ['GET','POST'])
+def form_one():
+    course_catalog = get_course_catalog(connect_db())
+
+    return render_template("form_one", course_catalog = course_catalog)
 
 # allows for a new user to be add to the database given the necessary info
 @app.route("/adduser", methods=["GET", "POST"])

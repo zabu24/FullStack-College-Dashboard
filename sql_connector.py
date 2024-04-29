@@ -157,11 +157,17 @@ cursor.execute(query)
 #ALL TABLES HERE ARE FROM APPS AND UNCHANGED#
 query = """
 CREATE TABLE application (
-    `applicationid` int NOT NULL AUTO_INCREMENT, `user_id` int UNIQUE, `status` enum(
+    `applicationid` int NOT NULL AUTO_INCREMENT, 
+    `user_id` int UNIQUE, 
+    `status` enum(
         'application incomplete', 'application complete and under review', 'decision'
     ) DEFAULT NULL, `decision` enum(
         'admit', 'admit with aid', 'reject', 'undecided'
-    ) DEFAULT NULL, `timestamp` date NOT NULL, `firstname` varchar(50) DEFAULT NULL, `lastname` varchar(50) DEFAULT NULL, `address` varchar(255) DEFAULT NULL, `ssn` varchar(255) UNIQUE, `phonenumber` varchar(255) DEFAULT NULL, `degreessought` enum('MS', 'PHD') DEFAULT NULL, `areas_interest` varchar(255) DEFAULT NULL, `priordegrees` enum('BS', 'MS') DEFAULT NULL, `greverbal` varchar(3) DEFAULT NULL, `grequantitative` varchar(3) DEFAULT NULL, `greyearofexam` varchar(4) DEFAULT NULL, `greadvancedscore` varchar(3) DEFAULT NULL, `greadvancedsubject` varchar(255) DEFAULT NULL, `priorwork` varchar(255) DEFAULT NULL, `uid` int UNIQUE, `semester` varchar(10) DEFAULT NULL, `year` varchar(4) DEFAULT NULL, PRIMARY KEY (`applicationid`, `user_id`, `ssn`, `uid`)) ENGINE = InnoDB AUTO_INCREMENT = 1 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
+    ) DEFAULT NULL, `timestamp` date NOT NULL, `firstname` varchar(50) DEFAULT NULL, `lastname` varchar(50) DEFAULT NULL, `address` varchar(255) DEFAULT NULL, `ssn` varchar(255) UNIQUE, `phonenumber` varchar(255) DEFAULT NULL, `degreessought` enum('MS', 'PHD') DEFAULT NULL, `areas_interest` varchar(255) DEFAULT NULL, `priordegrees` enum('BS', 'MS') DEFAULT NULL, `greverbal` varchar(3) DEFAULT NULL, `grequantitative` varchar(3) DEFAULT NULL, `greyearofexam` varchar(4) DEFAULT NULL, `greadvancedscore` varchar(3) DEFAULT NULL, `greadvancedsubject` varchar(255) DEFAULT NULL, `priorwork` varchar(255) DEFAULT NULL, `uid` int UNIQUE, `semester` varchar(10) DEFAULT NULL, `year` varchar(4) DEFAULT NULL, 
+    `transcript_submission`   enum('online', 'email', 'mail') DEFAULT NULL,
+    `transcript_submission_received`  enum('received', 'not received') DEFAULT 'not received',
+    `transcript_filename`     varchar(100) DEFAULT NULL,
+    PRIMARY KEY (`applicationid`, `user_id`, `ssn`, `uid`)) ENGINE = InnoDB AUTO_INCREMENT = 1 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
 """
 cursor.execute(query)
 
@@ -463,6 +469,67 @@ VALUES
 cursor.execute(query)
 
 #END OF TEST STUDENTS#
+
+#INSERTING COURSES AND PREREQUISITES#
+query = """
+INSERT INTO course VALUES 
+('CSCI', 6221, 'SW Paradigms', 3),
+('CSCI', 6461, 'Computer Architecture', 3),
+('CSCI', 6212, 'Algorithms', 3),
+('CSCI', 6220, 'Machine Learning', 3),
+('CSCI', 6232, 'Networks 1', 3),
+('CSCI', 6233, 'Networks 2', 3),
+('CSCI', 6241, 'Database 1', 3),
+('CSCI', 6242, 'Database 2', 3),
+('CSCI', 6246, 'Compilers', 3),
+('CSCI', 6260, 'Multimedia', 3),
+('CSCI', 6251, 'Cloud Computing', 3),
+('CSCI', 6254, 'SW Engineering', 3),
+('CSCI', 6262, 'Graphics 1', 3),
+('CSCI', 6283, 'Security 1', 3),
+('CSCI', 6284, 'Cryptography', 3),
+('CSCI', 6286, 'Network Security', 3),
+('CSCI', 6325, 'Algorithms 2', 3),
+('CSCI', 6339, 'Embedded Systems', 3),
+('CSCI', 6384, 'Cryptography 2', 3),
+('ECE', 6241, 'Communication Theory', 3),
+('ECE', 6242, 'Information Theory', 2),
+('MATH', 6210, 'Logic', 2),
+('CSCI', 4454, 'Augmented and Virtual Reality', 3);
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO prerequisite VALUES
+('CSCI', 6233, 'CSCI', 6232),
+('CSCI', 6242, 'CSCI', 6241),
+('CSCI', 6246, 'CSCI', 6461),
+('CSCI', 6246, 'CSCI', 6212),
+('CSCI', 6251, 'CSCI', 6461),
+('CSCI', 6254, 'CSCI', 6221),
+('CSCI', 6283, 'CSCI', 6212),
+('CSCI', 6284, 'CSCI', 6212),
+('CSCI', 6286, 'CSCI', 6283),
+('CSCI', 6286, 'CSCI', 6232),
+('CSCI', 6325, 'CSCI', 6212),
+('CSCI', 6339, 'CSCI', 6461),
+('CSCI', 6339, 'CSCI', 6212),
+('CSCI', 6384, 'CSCI', 6284);
+"""
+cursor.execute(query)
+
+
+
+
+
+
+
+
+
+
+
+
+
 db.commit()
 cursor.close()
 db.close()
