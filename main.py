@@ -8,6 +8,13 @@ import PyPDF2
 from datetime import datetime
 from functions import (
     check_login,
+    username_exists,
+    get_graduation_application,
+    course_reg_to_course,
+    get_course_schedule,
+    phd_registration_check,
+    overlap_check,
+    get_form_one,
     admit,
     update_transcript_submission_received,
     email_recommenders,
@@ -244,23 +251,101 @@ def home():
         return render_template("advisor_dashboard.html")
     else:
         return render_template("applicanthome.html")
-
+    
+@app.route("/form_one", methods = ['GET','POST'])
+def form_one():
+    message = None
+    user_id = session['user_id']
+    program = get_student_information(get_university_id(user_id, connect_db())['uid'], connect_db())['program']
+    course_catalog = (get_course_catalog(connect_db()))
+    if request.method == 'POST':
+        form_one = []
+        for course in course_catalog:
+            course_name = "select_" + str(course['department']) + "" + str(course['course_num'])
+            course_form_name = request.form.get(course_name)
+            if course_form_name:
+                form_one.append(course)
+        if not form_one:
+            message = f"Please do not submit an empty form!"
+            return render_template("form_one", course_catalog = course_catalog, program = program, message = message)
+        db = connect_db()
+        cursor = db.cursor()
+        cursor.execute("INSERT INTO forms (submitted_university_id) VALUES (%s)", (get_university_id(user_id, connect_db())['uid'],))
+        db.commit()
+        cursor.execute("SELECT form_id FROM forms WHERE forms.submitted_university_id = (%s) ORDER BY form_id DESC LIMIT 1", (get_university_id(user_id, connect_db())['uid'],))
+        form_id = cursor.fetchone()[0]
+        for course in form_one:
+            cursor.execute("INSERT INTO forms_classes (form_id, university_id, dept, course_num) VALUES (%s, %s, %s, %s)", (form_id, get_university_id(user_id, connect_db())['uid'], course['department'], course['course_num']))
+            db.commit()
+        if program == 'PhD':
+            thesis = request.form['large-text']
+            cursor.execute("INSERT INTO thesis (form_id, thesis, submitted_university_id) VALUES (%s, %s, %s)", (form_id, thesis, get_university_id(user_id, connect_db())['uid']))
+            db.commit()
+        message = f"You have successfully submitted your form 1!"
+    return render_template("form_one.html", course_catalog = course_catalog, program = program, message = message)
+@app.route("/register_for_classes", methods=['GET','POST'])
+def register_for_classes():
+    message = None
+    uid = get_university_id(session['user_id'], connect_db())['uid']
+    student_information = get_student_information(uid, connect_db())
+    if student_information['advising_hold'] == 1:
+        return redirect(url_for("student_dashboard", message = "You have an advising hold!"))
+    course_schedule = get_course_schedule(connect_db())
+    course_catalog = (get_course_catalog(connect_db()))
+    if request.method == 'POST':
+        course_schedule_registration = []
+        for course in course_schedule:
+            course_name = "select_" + str(course['course_dept']) + "" + str(course['course_num']) + "" + str(course['crn'])
+            course_registration_name = request.form.get(course_name)
+            if course_registration_name:
+                course_schedule_registration.append(course)
+        if not course_schedule_registration:
+            message = f"Please do not submit an empty registration!"
+            return render_template("register_for_classes.html", course_schedule = course_schedule, course_catalog = course_catalog, message = message)
+        if not overlap_check(course_schedule_registration):
+            message = "You have overlapping classes"
+            return render_template("register_for_classes.html", course_schedule = course_schedule, course_catalog = course_catalog, message = message)
+        if student_information['program'] == 'PhD':
+            if not phd_registration_check(course_schedule_registration):
+                message = 'You can only register for 6000s classes'
+                return render_template("register_for_classes.html", course_schedule = course_schedule, course_catalog = course_catalog, message = message)
+        db = connect_db()
+        cursor = db.cursor()
+        for course in course_schedule_registration:
+            course_info = course_reg_to_course(course['course_dept'],course['course_num'], connect_db())
+            cursor.execute("INSERT INTO course_taken (university_id, dept, course_num, course_title, credits, semester_taken, year, crn) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)", (uid, course_info['department'], course_info['course_num'], course_info['title'], course_info['credit'], course['semester'], course['year'], course['crn']))
+            db.commit()
+        message = f"You have successfully registered for classes!"
+    return render_template("register_for_classes.html", course_schedule = course_schedule, course_catalog = course_catalog, message = message)
 @app.route("/student_dashboard", methods=['GET','POST'])
 def student_dashboard():
+    message = None
+    if request.args.get('message'):
+       message = request.args.get('message')
 
-    if session['role'] == "grad_stu":
+    uid = get_university_id(session['user_id'], connect_db())['uid']
 
-        uid = get_university_id(session['user_id'], connect_db())
+    student_information = get_student_information(uid, connect_db())
 
-        student_information = get_student_information(uid, connect_db())
-
-        courses_taken = get_courses_taken(uid, connect_db())
-
-        form_classes = get_form_classes(uid, connect_db())
+    courses_taken = get_courses_taken(uid, connect_db())
+    form_one = get_form_one(uid, connect_db())
+    form_classes = get_form_classes(uid, connect_db())
+    graduation_application = get_graduation_application(uid, connect_db())
         
-        return render_template("student_dashboard.html", student_information = student_information, courses_taken = courses_taken, form_classes = form_classes)
-
-    return render_template("student_dashboard.html", student_information = student_information, courses_taken = courses_taken, form_classes = form_classes)
+    if request.method == 'POST':
+        drop_courses = []
+        for course in courses_taken:
+            course_name = "select_" + str(course['dept']) + "" + str(course['course_num']) + "" + str(course['crn'])
+            drop = request.form.get(course_name)
+            if drop:
+                drop_courses.append(course)
+        db = connect_db()
+        cursor = db.cursor()
+        for course in drop_courses:
+            cursor.execute("DELETE FROM course_taken WHERE course_taken.dept = %s AND course_taken.course_num = %s AND course_taken.crn = %s", (course['dept'], course['course_num'], course['crn']))
+            db.commit()
+        message = f"You have dropped the selected courses!"
+    return render_template("student_dashboard.html", student_information = student_information, courses_taken = courses_taken, form_classes = form_classes, form_one = form_one, graduation_application = graduation_application, message = message)
 
 @app.route("/instructor_dashboard", methods=['GET','POST'])
 def instructor_dashboard():
@@ -309,6 +394,34 @@ def alumni_dashboard():
         return render_template("alumni_dashboard.html", user_info = user_info)
 
     return render_template("alumni_dashboard.html", user_info = user_info)
+
+@app.route("/profile", methods=['GET','POST'])
+def profile():
+    message = None
+    user_id = session['user_id']
+    user_info = get_user_info(user_id, connect_db())
+    
+    if request.method == 'POST':
+        print("LOST")
+        db = connect_db()
+        cursor = db.cursor()
+        if request.form['email']:
+            email = request.form['email']
+            cursor.execute("UPDATE user SET email = %s WHERE user_id = %s", (email, user_id))
+            db.commit()
+        if request.form['username']:
+            username = request.form['username']
+            if username_exists(username, connect_db()):
+                message = f"Username is already exist. Try again"
+                return render_template("profile.html", user_info = user_info, message = message)
+            cursor.execute("UPDATE user SET username = %s WHERE user_id = %s", (username, user_id))
+            db.commit()
+            print("LOL")
+        if request.form['address']:
+            address = request.form['address']
+            cursor.execute("UPDATE user SET address = %s WHERE user_id = %s", (address, user_id))
+            db.commit()
+    return render_template("profile.html", user_info = user_info, message = message)
 # A section which allows the user to enter, save, correct, and submit
 # all needed information for the application process.
 @app.route("/application", methods=["GET", "POST"])
@@ -1613,11 +1726,7 @@ def voiceassistant():
     else:
         return redirect(request.referrer)
 
-@app.route("/form_one", methods = ['GET','POST'])
-def form_one():
-    course_catalog = get_course_catalog(connect_db())
 
-    return render_template("form_one", course_catalog = course_catalog)
 
 # allows for a new user to be add to the database given the necessary info
 @app.route("/adduser", methods=["GET", "POST"])

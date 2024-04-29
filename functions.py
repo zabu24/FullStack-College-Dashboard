@@ -36,8 +36,193 @@ def connect_db():
     ##pointer to mysql database
 
     return db
+def get_graduation_application(uid: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM graduation_application WHERE graduation_application.submitted_university_id = %s", (uid,))
+    grad_app = cursor.fetchone()
+    return grad_app
 
-def get_course_catalog(db: mysql.connector.MySQLConnection):
+def course_reg_to_course(dept: str, num: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM course WHERE course.department = %s AND course.course_num = %s", (dept, num))
+    course_info = cursor.fetchone()
+    return course_info
+
+
+def phd_registration_check(course_schedule_registration: dict) -> bool:
+    for course in course_schedule_registration:
+        if course['course_num'] < 6000:
+            return False
+    return True
+def check_overlap(course1, course2):
+    start_time1, end_time1 = course1
+    start_time2, end_time2 = course2
+    
+    # Check if start_time1 falls within the time interval of course2
+    if start_time2 <= start_time1 < end_time2:
+        return True
+    
+    # Check if end_time1 falls within the time interval of course2
+    if start_time2 < end_time1 <= end_time2:
+        return True
+    
+    return False
+def overlap_check(course_schedule_registration: dict) -> bool:
+    fallm22 = []
+    fallm23 = []
+    fallm24 = []
+    springm22 = []
+    springm23 = []
+    springm24 = []
+    summerm22 = []
+    summerm23 = []
+    summerm24 = []
+
+    fallt22 = []
+    fallt23 = []
+    fallt24 = []
+    springt22 = []
+    springt23 = []
+    springt24 = []
+    summert22 = []
+    summert23 = []
+    summert24 = []
+
+    fallw22 = []
+    fallw23 = []
+    fallw24 = []
+    springw22 = []
+    springw23 = []
+    springw24 = []
+    summerw22 = []
+    summerw23 = []
+    summerw24 = []
+
+    fallr22 = []
+    fallr23 = []
+    fallr24 = []
+    springr22 = []
+    springr23 = []
+    springr24 = []
+    summerr22 = []
+    summerr23 = []
+    summerr24 = []
+
+    fallf22 = []
+    fallf23 = []
+    fallf24 = []
+    springf22 = []
+    springf23 = []
+    springf24 = []
+    summerf22 = []
+    summerf23 = []
+    summerf24 = []
+    for course in course_schedule_registration:
+        if course['schedule_day'] == 'M' and course['semester'] == 'Fall' and course['year'] == 2022:
+            fallm22.append(course)
+        elif course['schedule_day'] == 'M' and course['semester'] == 'Fall' and course['year'] == 2023:
+            fallm23.append(course)
+        elif course['schedule_day'] == 'M' and course['semester'] == 'Fall' and course['year'] == 2024:
+            fallm24.append(course)
+        elif course['schedule_day'] == 'M' and course['semester'] == 'Spring' and course['year'] == 2022:
+            springm22.append(course)
+        elif course['schedule_day'] == 'M' and course['semester'] == 'Spring' and course['year'] == 2023:
+            springm23.append(course)
+        elif course['schedule_day'] == 'M' and course['semester'] == 'Spring' and course['year'] == 2024:
+            springm24.append(course)
+        elif course['schedule_day'] == 'M' and course['semester'] == 'Summer' and course['year'] == 2022:
+            summerm22.append(course)
+        elif course['schedule_day'] == 'M' and course['semester'] == 'Summer' and course['year'] == 2023:
+            summerm23.append(course)
+        elif course['schedule_day'] == 'M' and course['semester'] == 'Summer' and course['year'] == 2024:
+            summerm24.append(course)
+        elif course['schedule_day'] == 'T' and course['semester'] == 'Fall' and course['year'] == 2022:
+            fallt22.append(course)
+        elif course['schedule_day'] == 'T' and course['semester'] == 'Fall' and course['year'] == 2023:
+            fallt23.append(course)
+        elif course['schedule_day'] == 'T' and course['semester'] == 'Fall' and course['year'] == 2024:
+            fallt24.append(course)
+        elif course['schedule_day'] == 'T' and course['semester'] == 'Spring' and course['year'] == 2022:
+            springt22.append(course)
+        elif course['schedule_day'] == 'T' and course['semester'] == 'Spring' and course['year'] == 2023:
+            springt23.append(course)
+        elif course['schedule_day'] == 'T' and course['semester'] == 'Spring' and course['year'] == 2024:
+            springt24.append(course)
+        elif course['schedule_day'] == 'T' and course['semester'] == 'Summer' and course['year'] == 2022:
+            summert22.append(course)
+        elif course['schedule_day'] == 'T' and course['semester'] == 'Summer' and course['year'] == 2023:
+            summert23.append(course)
+        elif course['schedule_day'] == 'T' and course['semester'] == 'Summer' and course['year'] == 2024:
+            summert24.append(course)
+        elif course['schedule_day'] == 'W' and course['semester'] == 'Fall' and course['year'] == 2022:
+            fallw22.append(course)
+        elif course['schedule_day'] == 'W' and course['semester'] == 'Fall' and course['year'] == 2023:
+            fallw23.append(course)
+        elif course['schedule_day'] == 'W' and course['semester'] == 'Fall' and course['year'] == 2024:
+            fallw24.append(course)
+        elif course['schedule_day'] == 'W' and course['semester'] == 'Spring' and course['year'] == 2022:
+            springw22.append(course)
+        elif course['schedule_day'] == 'W' and course['semester'] == 'Spring' and course['year'] == 2023:
+            springw23.append(course)
+        elif course['schedule_day'] == 'W' and course['semester'] == 'Spring' and course['year'] == 2024:
+            springw24.append(course)
+        elif course['schedule_day'] == 'W' and course['semester'] == 'Summer' and course['year'] == 2022:
+            summerw22.append(course)
+        elif course['schedule_day'] == 'W' and course['semester'] == 'Summer' and course['year'] == 2023:
+            summerw23.append(course)
+        elif course['schedule_day'] == 'W' and course['semester'] == 'Summer' and course['year'] == 2024:
+            summerw24.append(course)
+        elif course['schedule_day'] == 'R' and course['semester'] == 'Fall' and course['year'] == 2022:
+            fallr22.append(course)
+        elif course['schedule_day'] == 'R' and course['semester'] == 'Fall' and course['year'] == 2023:
+            fallr23.append(course)
+        elif course['schedule_day'] == 'R' and course['semester'] == 'Fall' and course['year'] == 2024:
+            fallr24.append(course)
+        elif course['schedule_day'] == 'R' and course['semester'] == 'Spring' and course['year'] == 2022:
+            springr22.append(course)
+        elif course['schedule_day'] == 'R' and course['semester'] == 'Spring' and course['year'] == 2023:
+            springr23.append(course)
+        elif course['schedule_day'] == 'R' and course['semester'] == 'Spring' and course['year'] == 2024:
+            springr24.append(course)
+        elif course['schedule_day'] == 'R' and course['semester'] == 'Summer' and course['year'] == 2022:
+            summerr22.append(course)
+        elif course['schedule_day'] == 'R' and course['semester'] == 'Summer' and course['year'] == 2023:
+            summerr23.append(course)
+        elif course['schedule_day'] == 'R' and course['semester'] == 'Summer' and course['year'] == 2024:
+            summerr24.append(course)
+        elif course['schedule_day'] == 'F' and course['semester'] == 'Fall' and course['year'] == 2022:
+            fallf22.append(course)
+        elif course['schedule_day'] == 'F' and course['semester'] == 'Fall' and course['year'] == 2023:
+            fallf23.append(course)
+        elif course['schedule_day'] == 'F' and course['semester'] == 'Fall' and course['year'] == 2024:
+            fallf24.append(course)
+        elif course['schedule_day'] == 'F' and course['semester'] == 'Spring' and course['year'] == 2022:
+            springf22.append(course)
+        elif course['schedule_day'] == 'F' and course['semester'] == 'Spring' and course['year'] == 2023:
+            springf23.append(course)
+        elif course['schedule_day'] == 'F' and course['semester'] == 'Spring' and course['year'] == 2024:
+            springf24.append(course)
+        elif course['schedule_day'] == 'F' and course['semester'] == 'Summer' and course['year'] == 2022:
+            summerf22.append(course)
+        elif course['schedule_day'] == 'F' and course['semester'] == 'Summer' and course['year'] == 2023:
+            summerf23.append(course)
+        elif course['schedule_day'] == 'F' and course['semester'] == 'Summer' and course['year'] == 2024:
+            summerf24.append(course)
+    for day in [fallm22, fallm23, fallm24, springm22, springm23, springm24, summerm22, summerm23, summerm24, fallt22, fallt23, fallt24, springt22, springt23, springt24, summert22, summert23, summert24, fallw22, fallw23, fallw24, springw22, springw23, springw24, summerw22, summerw23, summerw24, fallr22, fallr23, fallr24, springr22, springr23, springr24, summerr22, summerr23, summerr24, fallf22, fallf23, fallf24, springf22, springf23, springf24, summerf22, summerf23, summerf24]:
+        day_times = []
+        for course in day:
+            start_time = course['start_time']
+            end_time = course['end_time']
+            day_times.append((start_time, end_time))
+        for i, course1 in enumerate(day_times):
+            for j, course2 in enumerate(day_times):
+                if i != j:
+                    if check_overlap(course1, course2):
+                        return False
+    return True
+
+
+def get_course_catalog(db: mysql.connector.MySQLConnection) -> dict:
     cursor = db.cursor(dictionary=True)
     cursor.execute("SELECT * FROM course LEFT JOIN prerequisite ON course.course_num = prerequisite.course_num")
     course_catalog = cursor.fetchall()
@@ -368,8 +553,15 @@ def get_courses_taken(uid: str, db: mysql.connector.connection.MySQLConnection) 
     courses_taken = cursor.fetchall()
 
     return courses_taken
+def get_course_schedule(db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
 
-def get_form_classes(uid: str, db: mysql.connector.connection.MySQLConnection) -> dict:
+    cursor.execute("SELECT * FROM schedule")
+    
+    course_schedule = cursor.fetchall()
+
+    return course_schedule
+def get_form_one(uid: str, db: mysql.connector.MySQLConnection) -> dict:
     cursor = db.cursor(dictionary=True)
 
     query = "SELECT * from forms WHERE forms.submitted_university_id = %s ORDER BY form_id DESC LIMIT 1"
@@ -378,6 +570,12 @@ def get_form_classes(uid: str, db: mysql.connector.connection.MySQLConnection) -
     cursor.execute(query, parameters)
 
     form = cursor.fetchone()
+
+    return form
+def get_form_classes(uid: str, db: mysql.connector.connection.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    form = get_form_one(uid, db)
 
     if not form:
 
@@ -975,7 +1173,7 @@ def generate_uid() -> int:
     return uid
 
 
-def get_uid(user_id, db):
+def get_uid(user_id: str, db: mysql.connector.MySQLConnection):
     """Retrieves a user's UID given a user_id"""
     cursor = db.cursor(dictionary=True)
 
@@ -984,7 +1182,6 @@ def get_uid(user_id, db):
     uid = cursor.fetchone()
 
     return uid
-
 
 def get_degrees(user_id: str) -> tuple:
     """Generates a tuple containing information for the BS and MS in the
@@ -1007,7 +1204,14 @@ def get_degrees(user_id: str) -> tuple:
 
     # return a tuple containing info for both degrees (BS_Info, MS_Info)
     return priordegreeinfoBS, priordegreeinfoMS
+def username_exists(username: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
 
+    cursor.execute("SELECT * FROM user WHERE user.username = %s", (username,))
+
+    user = cursor.fetchone()
+
+    return user
 
 def get_user_info(user_id: str, db: mysql.connector.connection.MySQLConnection) -> dict:
     """Get User Info"""
