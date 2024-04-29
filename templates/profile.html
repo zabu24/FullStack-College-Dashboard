@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" type="text/css" href="/static/style_gs_home.css">
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="/static/images/GW.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graduate Student</title>
+    <style>
+    input[type="text"],
+    input[type="email"],
+    select {
+        height: 40px; /* Adjust the height as needed */
+    }
+</style>
+</head>
+<body>
+    <nav class="navigation">
+        <div class="logo">
+            <div class="wrapper">
+                <a class="GWhome" href="/roleportal">
+                    <img class="gwlogo" src="static/images/GW.png">
+                </a>
+                <div class="logotext">
+                    <h1 class="nounderline">{{session['role']}}</h1>
+                </div>
+            </div>
+        </div>
+        <div class="nav-items">
+            <a class="logout" href="/student_dashboard">Home <i class="fa fa-home"></i></a>
+            <a class="logout" href="/register_for_classes">Register for Classes <i class="fa fa-th-large"></i></a>
+            <a class="logout" href="/form_one">Submit Form 1 <i class="fa fa-plus"></i></a>
+            <a class="logout" href="/profile">Profile <i class="fa fa-user-circle"></i></a>
+            <a class="logout" href="/logout">Logout <i class="fa fa-sign-out"></i></a>
+        </div>
+    </nav>
+    <div class="container">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="inner_container">
+            <h2 class="applicantdata"> Personal Information </h2>
+            <div class="container">
+                <p><b>Name: </b>{{user_info['first_name']}} {{user_info['last_name']}}</p>
+                <p><b>Email: </b>{{user_info['email']}}</p>
+                <p><b>Username: </b>{{user_info['username']}}</p>
+                <p><b>Date of Birth: </b>{{user_info['dob']}}</p>
+                <p><b>Address: </b>{{user_info['address']}}</p>
+                <p><b>Role: </b>{{user_info['role']}}</p>
+            </div>
+            <br>
+            <br>
+            <form action = "/profile" method = 'POST'>
+            <h2 class="applicantdata"> Edit Information </h2>
+                <p><b>Email:</b> <input type="email" name="email" placeholder="Email"></p>
+                <p><b>Username:</b> <input type="text" name="username" placeholder="Username"></p>
+                <p><b>Address:</b> <input type="text" name="address" placeholder="Address"></p>
+            <div class="big-button-container">
+                <center><input type="submit" class="big-button" name="Process" value="Update"></center>
+            </div>
+        </div>
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=True) %}
+            {% if messages %}
+            <ul class="flashes">
+                {% for category, message in messages %}
+                <p class="flash {{ category }}">{{ message }}</p>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+    <script type="text/javascript" src="static/scriptapp.js"></script>
+    {% if message %}
+        <script>
+            function empty_form(message){
+                alert(message)
+            }
+            empty_form("{{message}}")
+        </script>   
+    {% endif %}
+</body>
+
+</html>
