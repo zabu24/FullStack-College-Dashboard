@@ -4,8 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Instructor Dashboard - College Registration System</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/student-dash.css') }}">
+    <title>Alumni Dashboard - College Registration System</title>
+    <link rel="stylesheet" type="text/css" href="/static/style_gs_home.css">
+    <link rel="stylesheet" type="text/css" href="/static/style_alumni.css">
 </head>
 
 <body>
@@ -16,7 +17,7 @@
                     <img class="gwlogo" src="static/images/GW.png">
                 </a>
                 <div class="logotext">
-                    <h1 class="nounderline">Instructor Dashboard</h1>
+                    <h1 class="nounderline">Alumni Dashboard</h1>
                     <form action="/logout">
                         <input type="submit" value="Logout" />
                     </form>
@@ -25,8 +26,8 @@
         </div>
     </nav>
     <main>
-        <div class="user-info-container">
-            <div class="user-info-box">
+        <div class="container">
+            <div class="box">
                 <h2>Personal Information</h2>
                 <p><b>Name:</b> {{ first_name }} {{ last_name }}</p>
                 {% if access == 3 %}
@@ -46,18 +47,6 @@
                         <button type="submit" class="btn cancel" onclick="close_edit_form()">Close</button>
                     </form>
                 </div>
-            </div>
-        </div>
-        <div class="user-actions-container">
-            <div class="user-actions-box">
-                <h2>Actions</h2>
-                {% if access == 2 %}
-                <form action="{{ url_for('profile', logout='True') }}" method="POST">
-                    <p><button class="logout-button" type="submit"> Sign Out? </button></p>
-                </form>
-                {% else %}
-                <p><b>Advisor ID:</b> {{ user_id }}</p>
-                {% endif %}
             </div>
         </div>
     </main>
