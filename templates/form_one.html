@@ -37,7 +37,10 @@
         <div class="wave"></div>
         <div class="inner_container">
             <h2 class="applicantdata"> Form 1 </h2>
-            Please check the classes you plan to take in order to graduate.
+            Please check the classes you plan to take in order to graduate. Required Courses For {{program}}:
+            {% for course in required_courses %}
+                {{course['dept']}} {{course['course_num']}} ||
+            {% endfor %}
             <br>
             <br>
             <table>

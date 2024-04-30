@@ -93,6 +93,7 @@ CREATE TABLE IF NOT EXISTS forms_classes (
     university_id       VARCHAR(50) NOT NULL,
     dept                VARCHAR(4) NOT NULL,
     course_num          INT NOT NULL,
+    credits             INT NOT NULL,
     FOREIGN KEY (dept, course_num) REFERENCES course (department, course_num)
 );
 """
@@ -454,6 +455,32 @@ VALUES
 """
 cursor.execute(query)
 
+query = """
+INSERT INTO user 
+(user_id, email, username, password, first_name, last_name, dob, address, role)
+VALUES
+(12, 'i1@gwu.edu', 'i1user', 'pass', 'Peter', 'Jenkins', '2000-01-01', '123 Admin St., City, State 00000', 'instructor')
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO user 
+(user_id, email, username, password, first_name, last_name, dob, address, role)
+VALUES
+(13, 'i2@gwu.edu', 'i2user', 'pass', 'Mohnish', 'Muppagouni', '2000-01-01', '123 Admin St., City, State 00000', 'instructor')
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO user 
+(user_id, email, username, password, first_name, last_name, dob, address, role)
+VALUES
+(14, 'i3@gwu.edu', 'i3user', 'pass', 'Joseph', 'Song', '2000-01-01', '123 Admin St., City, State 00000', 'instructor')
+"""
+cursor.execute(query)
+
+
+
 #END OF TEST ACCOUNTS FOR EACH ROLE#
 
 #THE FOLLOWING INSERTIONS ARE TEST STUDENTS#
@@ -478,7 +505,7 @@ cursor.execute(query)
 
 #INSERTING COURSES AND PREREQUISITES#
 query = """
-INSERT INTO course VALUES 
+INSERT INTO course (department, course_num, title, credit) VALUES 
 ('CSCI', 6221, 'SW Paradigms', 3),
 ('CSCI', 6461, 'Computer Architecture', 3),
 ('CSCI', 6212, 'Algorithms', 3),
@@ -500,13 +527,12 @@ INSERT INTO course VALUES
 ('CSCI', 6384, 'Cryptography 2', 3),
 ('ECE', 6241, 'Communication Theory', 3),
 ('ECE', 6242, 'Information Theory', 2),
-('MATH', 6210, 'Logic', 2),
-('CSCI', 4454, 'Augmented and Virtual Reality', 3);
+('MATH', 6210, 'Logic', 2);
 """
 cursor.execute(query)
 
 query = """
-INSERT INTO prerequisite (course_dep, course_num, prereq_one_dep, prereq_one_num, prereq_two_dep, prereq_two_num) VALUES 
+INSERT INTO prerequisite (course_dep, course_num, prereq_one_dep, prereq_one_num, prereq_two_dep, prereq_two_num) VALUES
 ('CSCI', 6221, 'NULL', 'NULL', 'NULL', 'NULL'),
 ('CSCI', 6461, 'NULL', 'NULL', 'NULL', 'NULL'),
 ('CSCI', 6212, 'NULL', 'NULL', 'NULL', 'NULL'),
@@ -528,211 +554,212 @@ INSERT INTO prerequisite (course_dep, course_num, prereq_one_dep, prereq_one_num
 ('CSCI', 6384, 'CSCI', 6284, 'NULL', 'NULL'),
 ('ECE', 6241, 'NULL', 'NULL', 'NULL', 'NULL'),
 ('ECE', 6242, 'NULL', 'NULL', 'NULL', 'NULL'),
-('MATH', 6210, 'NULL', 'NULL', 'NULL', 'NULL'),
-('CSCI', 4454, 'NULL', 'NULL', 'NULL', 'NULL');
+('MATH', 6210, 'NULL', 'NULL', 'NULL', 'NULL');
 """
 cursor.execute(query)
 
 query = """
 INSERT INTO schedule (course_dept, course_num, schedule_day, start_time, end_time, instructor_id, room, room_capacity, semester, year) VALUES
-('CSCI', 6221, 'M', '15:00', '17:30', null, null, null, 'Spring', 2022),
+('CSCI', 6221, 'M', '15:00', '17:30', 12, null, null, 'Spring', 2022),
 ('CSCI', 6461, 'T', '15:00', '17:30', 5, null, null, 'Spring', 2022),
 ('CSCI', 6212, 'W', '15:00', '17:30', 5, null, null, 'Spring', 2022),
-('CSCI', 6232, 'M', '18:00', '20:30', null, null, null, 'Spring', 2022),
-('CSCI', 6233, 'T', '18:00', '20:30', null, null, null, 'Spring', 2022),
-('CSCI', 6241, 'W', '18:00', '20:30', null, null, null, 'Spring', 2022),
-('CSCI', 6242, 'R', '18:00', '20:30', null, null, null, 'Spring', 2022),
-('CSCI', 6246, 'T', '15:00', '17:30', null, null, null, 'Spring', 2022),
-('CSCI', 6251, 'M', '18:00', '20:30', null, null, null, 'Spring', 2022),
-('CSCI', 6254, 'M', '15:00', '17:30', null, null, null, 'Spring', 2022),
-('CSCI', 6260, 'R', '18:00', '20:30', null, null, null, 'Spring', 2022),
-('CSCI', 6262, 'W', '18:00', '20:30', null, null, null, 'Spring', 2022),
-('CSCI', 6283, 'T', '18:00', '20:30', null, null, null, 'Spring', 2022),
-('CSCI', 6284, 'M', '18:00', '20:30', null, null, null, 'Spring', 2022),
-('CSCI', 6286, 'W', '18:00', '20:30', null, null, null, 'Spring', 2022),
-('CSCI', 6384, 'W', '15:00', '17:30', null, null, null, 'Spring', 2022),
-('ECE', 6241, 'M', '18:00', '20:30', null, null, null, 'Spring', 2022),
-('ECE', 6242, 'T', '18:00', '20:30', null, null, null, 'Spring', 2022),
-('MATH', 6210, 'W', '18:00', '20:30', null, null, null, 'Spring', 2022),
-('CSCI', 6339, 'R', '16:00', '18:30', null, null, null, 'Spring', 2022),
-('CSCI', 4454, 'W', '15:00', '17:30', null, null, null, 'Spring', 2022),
+('CSCI', 6232, 'M', '18:00', '20:30', 12, null, null, 'Spring', 2022),
+('CSCI', 6233, 'T', '18:00', '20:30', 12, null, null, 'Spring', 2022),
+('CSCI', 6241, 'W', '18:00', '20:30', 12, null, null, 'Spring', 2022),
+('CSCI', 6242, 'R', '18:00', '20:30', 12, null, null, 'Spring', 2022),
+('CSCI', 6246, 'T', '15:00', '17:30', 12, null, null, 'Spring', 2022),
+('CSCI', 6251, 'M', '18:00', '20:30', 12, null, null, 'Spring', 2022),
+('CSCI', 6254, 'M', '15:00', '17:30', 12, null, null, 'Spring', 2022),
+('CSCI', 6260, 'R', '18:00', '20:30', 12, null, null, 'Spring', 2022),
+('CSCI', 6262, 'W', '18:00', '20:30', 12, null, null, 'Spring', 2022),
+('CSCI', 6283, 'T', '18:00', '20:30', 12, null, null, 'Spring', 2022),
+('CSCI', 6284, 'M', '18:00', '20:30', 12, null, null, 'Spring', 2022),
+('CSCI', 6286, 'W', '18:00', '20:30', 12, null, null, 'Spring', 2022),
+('CSCI', 6384, 'W', '15:00', '17:30', 12, null, null, 'Spring', 2022),
+('ECE', 6241, 'M', '18:00', '20:30', 12, null, null, 'Spring', 2022),
+('ECE', 6242, 'T', '18:00', '20:30', 12, null, null, 'Spring', 2022),
+('MATH', 6210, 'W', '18:00', '20:30', 12, null, null, 'Spring', 2022),
+('CSCI', 6339, 'R', '16:00', '18:30', 12, null, null, 'Spring', 2022),
 
-('CSCI', 6221, 'M', '15:00', '17:30', null, null, null, 'Summer', 2022),
+('CSCI', 6221, 'M', '15:00', '17:30', 13, null, null, 'Summer', 2022),
 ('CSCI', 6461, 'T', '15:00', '17:30', 5, null, null, 'Summer', 2022),
 ('CSCI', 6212, 'W', '15:00', '17:30', 5, null, null, 'Summer', 2022),
-('CSCI', 6232, 'M', '18:00', '20:30', null, null, null, 'Summer', 2022),
-('CSCI', 6233, 'T', '18:00', '20:30', null, null, null, 'Summer', 2022),
-('CSCI', 6241, 'W', '18:00', '20:30', null, null, null, 'Summer', 2022),
-('CSCI', 6242, 'R', '18:00', '20:30', null, null, null, 'Summer', 2022),
-('CSCI', 6246, 'T', '15:00', '17:30', null, null, null, 'Summer', 2022),
-('CSCI', 6251, 'M', '18:00', '20:30', null, null, null, 'Summer', 2022),
-('CSCI', 6254, 'M', '15:00', '17:30', null, null, null, 'Summer', 2022),
-('CSCI', 6260, 'R', '18:00', '20:30', null, null, null, 'Summer', 2022),
-('CSCI', 6262, 'W', '18:00', '20:30', null, null, null, 'Summer', 2022),
-('CSCI', 6283, 'T', '18:00', '20:30', null, null, null, 'Summer', 2022),
-('CSCI', 6284, 'M', '18:00', '20:30', null, null, null, 'Summer', 2022),
-('CSCI', 6286, 'W', '18:00', '20:30', null, null, null, 'Summer', 2022),
-('CSCI', 6384, 'W', '15:00', '17:30', null, null, null, 'Summer', 2022),
-('ECE', 6241, 'M', '18:00', '20:30', null, null, null, 'Summer', 2022),
-('ECE', 6242, 'T', '18:00', '20:30', null, null, null, 'Summer', 2022),
-('MATH', 6210, 'W', '18:00', '20:30', null, null, null, 'Summer', 2022),
-('CSCI', 6339, 'R', '16:00', '18:30', null, null, null, 'Summer', 2022),
-('CSCI', 4454, 'W', '15:00', '17:30', null, null, null, 'Summer', 2022),
+('CSCI', 6232, 'M', '18:00', '20:30', 13, null, null, 'Summer', 2022),
+('CSCI', 6233, 'T', '18:00', '20:30', 13, null, null, 'Summer', 2022),
+('CSCI', 6241, 'W', '18:00', '20:30', 13, null, null, 'Summer', 2022),
+('CSCI', 6242, 'R', '18:00', '20:30', 13, null, null, 'Summer', 2022),
+('CSCI', 6246, 'T', '15:00', '17:30', 13, null, null, 'Summer', 2022),
+('CSCI', 6251, 'M', '18:00', '20:30', 13, null, null, 'Summer', 2022),
+('CSCI', 6254, 'M', '15:00', '17:30', 13, null, null, 'Summer', 2022),
+('CSCI', 6260, 'R', '18:00', '20:30', 13, null, null, 'Summer', 2022),
+('CSCI', 6262, 'W', '18:00', '20:30', 13, null, null, 'Summer', 2022),
+('CSCI', 6283, 'T', '18:00', '20:30', 13, null, null, 'Summer', 2022),
+('CSCI', 6284, 'M', '18:00', '20:30', 13, null, null, 'Summer', 2022),
+('CSCI', 6286, 'W', '18:00', '20:30', 13, null, null, 'Summer', 2022),
+('CSCI', 6384, 'W', '15:00', '17:30', 13, null, null, 'Summer', 2022),
+('ECE', 6241, 'M', '18:00', '20:30', 13, null, null, 'Summer', 2022),
+('ECE', 6242, 'T', '18:00', '20:30', 13, null, null, 'Summer', 2022),
+('MATH', 6210, 'W', '18:00', '20:30', 13, null, null, 'Summer', 2022),
+('CSCI', 6339, 'R', '16:00', '18:30', 13, null, null, 'Summer', 2022),
 
-('CSCI', 6221, 'M', '15:00', '17:30', null, null, null, 'Fall', 2022),
+('CSCI', 6221, 'M', '15:00', '17:30', 14, null, null, 'Fall', 2022),
 ('CSCI', 6461, 'T', '15:00', '17:30', 5, null, null, 'Fall', 2022),
 ('CSCI', 6212, 'W', '15:00', '17:30', 5, null, null, 'Fall', 2022),
-('CSCI', 6232, 'M', '18:00', '20:30', null, null, null, 'Fall', 2022),
-('CSCI', 6233, 'T', '18:00', '20:30', null, null, null, 'Fall', 2022),
-('CSCI', 6241, 'W', '18:00', '20:30', null, null, null, 'Fall', 2022),
-('CSCI', 6242, 'R', '18:00', '20:30', null, null, null, 'Fall', 2022),
-('CSCI', 6246, 'T', '15:00', '17:30', null, null, null, 'Fall', 2022),
-('CSCI', 6251, 'M', '18:00', '20:30', null, null, null, 'Fall', 2022),
-('CSCI', 6254, 'M', '15:00', '17:30', null, null, null, 'Fall', 2022),
-('CSCI', 6260, 'R', '18:00', '20:30', null, null, null, 'Fall', 2022),
-('CSCI', 6262, 'W', '18:00', '20:30', null, null, null, 'Fall', 2022),
-('CSCI', 6283, 'T', '18:00', '20:30', null, null, null, 'Fall', 2022),
-('CSCI', 6284, 'M', '18:00', '20:30', null, null, null, 'Fall', 2022),
-('CSCI', 6286, 'W', '18:00', '20:30', null, null, null, 'Fall', 2022),
-('CSCI', 6384, 'W', '15:00', '17:30', null, null, null, 'Fall', 2022),
-('ECE', 6241, 'M', '18:00', '20:30', null, null, null, 'Fall', 2022),
-('ECE', 6242, 'T', '18:00', '20:30', null, null, null, 'Fall', 2022),
-('MATH', 6210, 'W', '18:00', '20:30', null, null, null, 'Fall', 2022),
-('CSCI', 6339, 'R', '16:00', '18:30', null, null, null, 'Fall', 2022),
-('CSCI', 4454, 'W', '15:00', '17:30', null, null, null, 'Fall', 2022),
+('CSCI', 6232, 'M', '18:00', '20:30', 14, null, null, 'Fall', 2022),
+('CSCI', 6233, 'T', '18:00', '20:30', 14, null, null, 'Fall', 2022),
+('CSCI', 6241, 'W', '18:00', '20:30', 14, null, null, 'Fall', 2022),
+('CSCI', 6242, 'R', '18:00', '20:30', 14, null, null, 'Fall', 2022),
+('CSCI', 6246, 'T', '15:00', '17:30', 14, null, null, 'Fall', 2022),
+('CSCI', 6251, 'M', '18:00', '20:30', 14, null, null, 'Fall', 2022),
+('CSCI', 6254, 'M', '15:00', '17:30', 14, null, null, 'Fall', 2022),
+('CSCI', 6260, 'R', '18:00', '20:30', 14, null, null, 'Fall', 2022),
+('CSCI', 6262, 'W', '18:00', '20:30', 14, null, null, 'Fall', 2022),
+('CSCI', 6283, 'T', '18:00', '20:30', 14, null, null, 'Fall', 2022),
+('CSCI', 6284, 'M', '18:00', '20:30', 14, null, null, 'Fall', 2022),
+('CSCI', 6286, 'W', '18:00', '20:30', 14, null, null, 'Fall', 2022),
+('CSCI', 6384, 'W', '15:00', '17:30', 14, null, null, 'Fall', 2022),
+('ECE', 6241, 'M', '18:00', '20:30', 14, null, null, 'Fall', 2022),
+('ECE', 6242, 'T', '18:00', '20:30', 14, null, null, 'Fall', 2022),
+('MATH', 6210, 'W', '18:00', '20:30', 14, null, null, 'Fall', 2022),
+('CSCI', 6339, 'R', '16:00', '18:30', 14, null, null, 'Fall', 2022),
 
-('CSCI', 6221, 'M', '15:00', '17:30', null, null, null, 'Spring', 2023),
+('CSCI', 6221, 'M', '15:00', '17:30', 12, null, null, 'Spring', 2023),
 ('CSCI', 6461, 'T', '15:00', '17:30', 5, null, null, 'Spring', 2023),
 ('CSCI', 6212, 'W', '15:00', '17:30', 5, null, null, 'Spring', 2023),
-('CSCI', 6232, 'M', '18:00', '20:30', null, null, null, 'Spring', 2023),
-('CSCI', 6233, 'T', '18:00', '20:30', null, null, null, 'Spring', 2023),
-('CSCI', 6241, 'W', '18:00', '20:30', null, null, null, 'Spring', 2023),
-('CSCI', 6242, 'R', '18:00', '20:30', null, null, null, 'Spring', 2023),
-('CSCI', 6246, 'T', '15:00', '17:30', null, null, null, 'Spring', 2023),
-('CSCI', 6251, 'M', '18:00', '20:30', null, null, null, 'Spring', 2023),
-('CSCI', 6254, 'M', '15:00', '17:30', null, null, null, 'Spring', 2023),
-('CSCI', 6260, 'R', '18:00', '20:30', null, null, null, 'Spring', 2023),
-('CSCI', 6262, 'W', '18:00', '20:30', null, null, null, 'Spring', 2023),
-('CSCI', 6283, 'T', '18:00', '20:30', null, null, null, 'Spring', 2023),
-('CSCI', 6284, 'M', '18:00', '20:30', null, null, null, 'Spring', 2023),
-('CSCI', 6286, 'W', '18:00', '20:30', null, null, null, 'Spring', 2023),
-('CSCI', 6384, 'W', '15:00', '17:30', null, null, null, 'Spring', 2023),
-('ECE', 6241, 'M', '18:00', '20:30', null, null, null, 'Spring', 2023),
-('ECE', 6242, 'T', '18:00', '20:30', null, null, null, 'Spring', 2023),
-('MATH', 6210, 'W', '18:00', '20:30', null, null, null, 'Spring', 2023),
-('CSCI', 6339, 'R', '16:00', '18:30', null, null, null, 'Spring', 2023),
-('CSCI', 4454, 'W', '15:00', '17:30', null, null, null, 'Spring', 2023),
+('CSCI', 6232, 'M', '18:00', '20:30', 12, null, null, 'Spring', 2023),
+('CSCI', 6233, 'T', '18:00', '20:30', 12, null, null, 'Spring', 2023),
+('CSCI', 6241, 'W', '18:00', '20:30', 12, null, null, 'Spring', 2023),
+('CSCI', 6242, 'R', '18:00', '20:30', 12, null, null, 'Spring', 2023),
+('CSCI', 6246, 'T', '15:00', '17:30', 12, null, null, 'Spring', 2023),
+('CSCI', 6251, 'M', '18:00', '20:30', 12, null, null, 'Spring', 2023),
+('CSCI', 6254, 'M', '15:00', '17:30', 12, null, null, 'Spring', 2023),
+('CSCI', 6260, 'R', '18:00', '20:30', 12, null, null, 'Spring', 2023),
+('CSCI', 6262, 'W', '18:00', '20:30', 12, null, null, 'Spring', 2023),
+('CSCI', 6283, 'T', '18:00', '20:30', 12, null, null, 'Spring', 2023),
+('CSCI', 6284, 'M', '18:00', '20:30', 12, null, null, 'Spring', 2023),
+('CSCI', 6286, 'W', '18:00', '20:30', 12, null, null, 'Spring', 2023),
+('CSCI', 6384, 'W', '15:00', '17:30', 12, null, null, 'Spring', 2023),
+('ECE', 6241, 'M', '18:00', '20:30', 12, null, null, 'Spring', 2023),
+('ECE', 6242, 'T', '18:00', '20:30', 12, null, null, 'Spring', 2023),
+('MATH', 6210, 'W', '18:00', '20:30', 12, null, null, 'Spring', 2023),
+('CSCI', 6339, 'R', '16:00', '18:30', 12, null, null, 'Spring', 2023),
 
-('CSCI', 6221, 'M', '15:00', '17:30', null, null, null, 'Summer', 2023),
+('CSCI', 6221, 'M', '15:00', '17:30', 13, null, null, 'Summer', 2023),
 ('CSCI', 6461, 'T', '15:00', '17:30', 5, null, null, 'Summer', 2023),
 ('CSCI', 6212, 'W', '15:00', '17:30', 5, null, null, 'Summer', 2023),
-('CSCI', 6232, 'M', '18:00', '20:30', null, null, null, 'Summer', 2023),
-('CSCI', 6233, 'T', '18:00', '20:30', null, null, null, 'Summer', 2023),
-('CSCI', 6241, 'W', '18:00', '20:30', null, null, null, 'Summer', 2023),
-('CSCI', 6242, 'R', '18:00', '20:30', null, null, null, 'Summer', 2023),
-('CSCI', 6246, 'T', '15:00', '17:30', null, null, null, 'Summer', 2023),
-('CSCI', 6251, 'M', '18:00', '20:30', null, null, null, 'Summer', 2023),
-('CSCI', 6254, 'M', '15:00', '17:30', null, null, null, 'Summer', 2023),
-('CSCI', 6260, 'R', '18:00', '20:30', null, null, null, 'Summer', 2023),
-('CSCI', 6262, 'W', '18:00', '20:30', null, null, null, 'Summer', 2023),
-('CSCI', 6283, 'T', '18:00', '20:30', null, null, null, 'Summer', 2023),
-('CSCI', 6284, 'M', '18:00', '20:30', null, null, null, 'Summer', 2023),
-('CSCI', 6286, 'W', '18:00', '20:30', null, null, null, 'Summer', 2023),
-('CSCI', 6384, 'W', '15:00', '17:30', null, null, null, 'Summer', 2023),
-('ECE', 6241, 'M', '18:00', '20:30', null, null, null, 'Summer', 2023),
-('ECE', 6242, 'T', '18:00', '20:30', null, null, null, 'Summer', 2023),
-('MATH', 6210, 'W', '18:00', '20:30', null, null, null, 'Summer', 2023),
-('CSCI', 6339, 'R', '16:00', '18:30', null, null, null, 'Summer', 2023),
-('CSCI', 4454, 'W', '15:00', '17:30', null, null, null, 'Summer', 2023),
+('CSCI', 6232, 'M', '18:00', '20:30', 13, null, null, 'Summer', 2023),
+('CSCI', 6233, 'T', '18:00', '20:30', 13, null, null, 'Summer', 2023),
+('CSCI', 6241, 'W', '18:00', '20:30', 13, null, null, 'Summer', 2023),
+('CSCI', 6242, 'R', '18:00', '20:30', 13, null, null, 'Summer', 2023),
+('CSCI', 6246, 'T', '15:00', '17:30', 13, null, null, 'Summer', 2023),
+('CSCI', 6251, 'M', '18:00', '20:30', 13, null, null, 'Summer', 2023),
+('CSCI', 6254, 'M', '15:00', '17:30', 13, null, null, 'Summer', 2023),
+('CSCI', 6260, 'R', '18:00', '20:30', 13, null, null, 'Summer', 2023),
+('CSCI', 6262, 'W', '18:00', '20:30', 13, null, null, 'Summer', 2023),
+('CSCI', 6283, 'T', '18:00', '20:30', 13, null, null, 'Summer', 2023),
+('CSCI', 6284, 'M', '18:00', '20:30', 13, null, null, 'Summer', 2023),
+('CSCI', 6286, 'W', '18:00', '20:30', 13, null, null, 'Summer', 2023),
+('CSCI', 6384, 'W', '15:00', '17:30', 13, null, null, 'Summer', 2023),
+('ECE', 6241, 'M', '18:00', '20:30', 13, null, null, 'Summer', 2023),
+('ECE', 6242, 'T', '18:00', '20:30', 13, null, null, 'Summer', 2023),
+('MATH', 6210, 'W', '18:00', '20:30', 13, null, null, 'Summer', 2023),
+('CSCI', 6339, 'R', '16:00', '18:30', 13, null, null, 'Summer', 2023),
 
-('CSCI', 6221, 'M', '15:00', '17:30', null, null, null, 'Fall', 2023),
+('CSCI', 6221, 'M', '15:00', '17:30', 14, null, null, 'Fall', 2023),
 ('CSCI', 6461, 'T', '15:00', '17:30', 5, null, null, 'Fall', 2023),
 ('CSCI', 6212, 'W', '15:00', '17:30', 5, null, null, 'Fall', 2023),
-('CSCI', 6232, 'M', '18:00', '20:30', null, null, null, 'Fall', 2023),
-('CSCI', 6233, 'T', '18:00', '20:30', null, null, null, 'Fall', 2023),
-('CSCI', 6241, 'W', '18:00', '20:30', null, null, null, 'Fall', 2023),
-('CSCI', 6242, 'R', '18:00', '20:30', null, null, null, 'Fall', 2023),
-('CSCI', 6246, 'T', '15:00', '17:30', null, null, null, 'Fall', 2023),
-('CSCI', 6251, 'M', '18:00', '20:30', null, null, null, 'Fall', 2023),
-('CSCI', 6254, 'M', '15:00', '17:30', null, null, null, 'Fall', 2023),
-('CSCI', 6260, 'R', '18:00', '20:30', null, null, null, 'Fall', 2023),
-('CSCI', 6262, 'W', '18:00', '20:30', null, null, null, 'Fall', 2023),
-('CSCI', 6283, 'T', '18:00', '20:30', null, null, null, 'Fall', 2023),
-('CSCI', 6284, 'M', '18:00', '20:30', null, null, null, 'Fall', 2023),
-('CSCI', 6286, 'W', '18:00', '20:30', null, null, null, 'Fall', 2023),
-('CSCI', 6384, 'W', '15:00', '17:30', null, null, null, 'Fall', 2023),
-('ECE', 6241, 'M', '18:00', '20:30', null, null, null, 'Fall', 2023),
-('ECE', 6242, 'T', '18:00', '20:30', null, null, null, 'Fall', 2023),
-('MATH', 6210, 'W', '18:00', '20:30', null, null, null, 'Fall', 2023),
-('CSCI', 6339, 'R', '16:00', '18:30', null, null, null, 'Fall', 2023),
-('CSCI', 4454, 'W', '15:00', '17:30', null, null, null, 'Fall', 2023),
+('CSCI', 6232, 'M', '18:00', '20:30', 14, null, null, 'Fall', 2023),
+('CSCI', 6233, 'T', '18:00', '20:30', 14, null, null, 'Fall', 2023),
+('CSCI', 6241, 'W', '18:00', '20:30', 14, null, null, 'Fall', 2023),
+('CSCI', 6242, 'R', '18:00', '20:30', 14, null, null, 'Fall', 2023),
+('CSCI', 6246, 'T', '15:00', '17:30', 14, null, null, 'Fall', 2023),
+('CSCI', 6251, 'M', '18:00', '20:30', 14, null, null, 'Fall', 2023),
+('CSCI', 6254, 'M', '15:00', '17:30', 14, null, null, 'Fall', 2023),
+('CSCI', 6260, 'R', '18:00', '20:30', 14, null, null, 'Fall', 2023),
+('CSCI', 6262, 'W', '18:00', '20:30', 14, null, null, 'Fall', 2023),
+('CSCI', 6283, 'T', '18:00', '20:30', 14, null, null, 'Fall', 2023),
+('CSCI', 6284, 'M', '18:00', '20:30', 14, null, null, 'Fall', 2023),
+('CSCI', 6286, 'W', '18:00', '20:30', 14, null, null, 'Fall', 2023),
+('CSCI', 6384, 'W', '15:00', '17:30', 14, null, null, 'Fall', 2023),
+('ECE', 6241, 'M', '18:00', '20:30', 14, null, null, 'Fall', 2023),
+('ECE', 6242, 'T', '18:00', '20:30', 14, null, null, 'Fall', 2023),
+('MATH', 6210, 'W', '18:00', '20:30', 14, null, null, 'Fall', 2023),
+('CSCI', 6339, 'R', '16:00', '18:30', 14, null, null, 'Fall', 2023),
 
-('CSCI', 6221, 'M', '15:00', '17:30', null, null, null, 'Spring', 2024),
+('CSCI', 6221, 'M', '15:00', '17:30', 12, null, null, 'Spring', 2024),
 ('CSCI', 6461, 'T', '15:00', '17:30', 5, null, null, 'Spring', 2024),
 ('CSCI', 6212, 'W', '15:00', '17:30', 5, null, null, 'Spring', 2024),
-('CSCI', 6232, 'M', '18:00', '20:30', null, null, null, 'Spring', 2024),
-('CSCI', 6233, 'T', '18:00', '20:30', null, null, null, 'Spring', 2024),
-('CSCI', 6241, 'W', '18:00', '20:30', null, null, null, 'Spring', 2024),
-('CSCI', 6242, 'R', '18:00', '20:30', null, null, null, 'Spring', 2024),
-('CSCI', 6246, 'T', '15:00', '17:30', null, null, null, 'Spring', 2024),
-('CSCI', 6251, 'M', '18:00', '20:30', null, null, null, 'Spring', 2024),
-('CSCI', 6254, 'M', '15:00', '17:30', null, null, null, 'Spring', 2024),
-('CSCI', 6260, 'R', '18:00', '20:30', null, null, null, 'Spring', 2024),
-('CSCI', 6262, 'W', '18:00', '20:30', null, null, null, 'Spring', 2024),
-('CSCI', 6283, 'T', '18:00', '20:30', null, null, null, 'Spring', 2024),
-('CSCI', 6284, 'M', '18:00', '20:30', null, null, null, 'Spring', 2024),
-('CSCI', 6286, 'W', '18:00', '20:30', null, null, null, 'Spring', 2024),
-('CSCI', 6384, 'W', '15:00', '17:30', null, null, null, 'Spring', 2024),
-('ECE', 6241, 'M', '18:00', '20:30', null, null, null, 'Spring', 2024),
-('ECE', 6242, 'T', '18:00', '20:30', null, null, null, 'Spring', 2024),
-('MATH', 6210, 'W', '18:00', '20:30', null, null, null, 'Spring', 2024),
-('CSCI', 6339, 'R', '16:00', '18:30', null, null, null, 'Spring', 2024),
-('CSCI', 4454, 'W', '15:00', '17:30', null, null, null, 'Spring', 2024),
+('CSCI', 6232, 'M', '18:00', '20:30', 12, null, null, 'Spring', 2024),
+('CSCI', 6233, 'T', '18:00', '20:30', 12, null, null, 'Spring', 2024),
+('CSCI', 6241, 'W', '18:00', '20:30', 12, null, null, 'Spring', 2024),
+('CSCI', 6242, 'R', '18:00', '20:30', 12, null, null, 'Spring', 2024),
+('CSCI', 6246, 'T', '15:00', '17:30', 12, null, null, 'Spring', 2024),
+('CSCI', 6251, 'M', '18:00', '20:30', 12, null, null, 'Spring', 2024),
+('CSCI', 6254, 'M', '15:00', '17:30', 12, null, null, 'Spring', 2024),
+('CSCI', 6260, 'R', '18:00', '20:30', 12, null, null, 'Spring', 2024),
+('CSCI', 6262, 'W', '18:00', '20:30', 12, null, null, 'Spring', 2024),
+('CSCI', 6283, 'T', '18:00', '20:30', 12, null, null, 'Spring', 2024),
+('CSCI', 6284, 'M', '18:00', '20:30', 12, null, null, 'Spring', 2024),
+('CSCI', 6286, 'W', '18:00', '20:30', 12, null, null, 'Spring', 2024),
+('CSCI', 6384, 'W', '15:00', '17:30', 12, null, null, 'Spring', 2024),
+('ECE', 6241, 'M', '18:00', '20:30', 12, null, null, 'Spring', 2024),
+('ECE', 6242, 'T', '18:00', '20:30', 12, null, null, 'Spring', 2024),
+('MATH', 6210, 'W', '18:00', '20:30', 12, null, null, 'Spring', 2024),
+('CSCI', 6339, 'R', '16:00', '18:30', 12, null, null, 'Spring', 2024),
 
-('CSCI', 6221, 'M', '15:00', '17:30', null, null, null, 'Summer', 2024),
+('CSCI', 6221, 'M', '15:00', '17:30', 13, null, null, 'Summer', 2024),
 ('CSCI', 6461, 'T', '15:00', '17:30', 5, null, null, 'Summer', 2024),
 ('CSCI', 6212, 'W', '15:00', '17:30', 5, null, null, 'Summer', 2024),
-('CSCI', 6232, 'M', '18:00', '20:30', null, null, null, 'Summer', 2024),
-('CSCI', 6233, 'T', '18:00', '20:30', null, null, null, 'Summer', 2024),
-('CSCI', 6241, 'W', '18:00', '20:30', null, null, null, 'Summer', 2024),
-('CSCI', 6242, 'R', '18:00', '20:30', null, null, null, 'Summer', 2024),
-('CSCI', 6246, 'T', '15:00', '17:30', null, null, null, 'Summer', 2024),
-('CSCI', 6251, 'M', '18:00', '20:30', null, null, null, 'Summer', 2024),
-('CSCI', 6254, 'M', '15:00', '17:30', null, null, null, 'Summer', 2024),
-('CSCI', 6260, 'R', '18:00', '20:30', null, null, null, 'Summer', 2024),
-('CSCI', 6262, 'W', '18:00', '20:30', null, null, null, 'Summer', 2024),
-('CSCI', 6283, 'T', '18:00', '20:30', null, null, null, 'Summer', 2024),
-('CSCI', 6284, 'M', '18:00', '20:30', null, null, null, 'Summer', 2024),
-('CSCI', 6286, 'W', '18:00', '20:30', null, null, null, 'Summer', 2024),
-('CSCI', 6384, 'W', '15:00', '17:30', null, null, null, 'Summer', 2024),
-('ECE', 6241, 'M', '18:00', '20:30', null, null, null, 'Summer', 2024),
-('ECE', 6242, 'T', '18:00', '20:30', null, null, null, 'Summer', 2024),
-('MATH', 6210, 'W', '18:00', '20:30', null, null, null, 'Summer', 2024),
-('CSCI', 6339, 'R', '16:00', '18:30', null, null, null, 'Summer', 2024),
-('CSCI', 4454, 'W', '15:00', '17:30', null, null, null, 'Summer', 2024),
+('CSCI', 6232, 'M', '18:00', '20:30', 13, null, null, 'Summer', 2024),
+('CSCI', 6233, 'T', '18:00', '20:30', 13, null, null, 'Summer', 2024),
+('CSCI', 6241, 'W', '18:00', '20:30', 13, null, null, 'Summer', 2024),
+('CSCI', 6242, 'R', '18:00', '20:30', 13, null, null, 'Summer', 2024),
+('CSCI', 6246, 'T', '15:00', '17:30', 13, null, null, 'Summer', 2024),
+('CSCI', 6251, 'M', '18:00', '20:30', 13, null, null, 'Summer', 2024),
+('CSCI', 6254, 'M', '15:00', '17:30', 13, null, null, 'Summer', 2024),
+('CSCI', 6260, 'R', '18:00', '20:30', 13, null, null, 'Summer', 2024),
+('CSCI', 6262, 'W', '18:00', '20:30', 13, null, null, 'Summer', 2024),
+('CSCI', 6283, 'T', '18:00', '20:30', 13, null, null, 'Summer', 2024),
+('CSCI', 6284, 'M', '18:00', '20:30', 13, null, null, 'Summer', 2024),
+('CSCI', 6286, 'W', '18:00', '20:30', 13, null, null, 'Summer', 2024),
+('CSCI', 6384, 'W', '15:00', '17:30', 13, null, null, 'Summer', 2024),
+('ECE', 6241, 'M', '18:00', '20:30', 13, null, null, 'Summer', 2024),
+('ECE', 6242, 'T', '18:00', '20:30', 13, null, null, 'Summer', 2024),
+('MATH', 6210, 'W', '18:00', '20:30', 13, null, null, 'Summer', 2024),
+('CSCI', 6339, 'R', '16:00', '18:30', 13, null, null, 'Summer', 2024),
 
-('CSCI', 6221, 'M', '15:00', '17:30', null, null, null, 'Fall', 2024),
+('CSCI', 6221, 'M', '15:00', '17:30', 14, null, null, 'Fall', 2024),
 ('CSCI', 6461, 'T', '15:00', '17:30', 5, null, null, 'Fall', 2024),
 ('CSCI', 6212, 'W', '15:00', '17:30', 5, null, null, 'Fall', 2024),
-('CSCI', 6232, 'M', '18:00', '20:30', null, null, null, 'Fall', 2024),
-('CSCI', 6233, 'T', '18:00', '20:30', null, null, null, 'Fall', 2024),
-('CSCI', 6241, 'W', '18:00', '20:30', null, null, null, 'Fall', 2024),
-('CSCI', 6242, 'R', '18:00', '20:30', null, null, null, 'Fall', 2024),
-('CSCI', 6246, 'T', '15:00', '17:30', null, null, null, 'Fall', 2024),
-('CSCI', 6251, 'M', '18:00', '20:30', null, null, null, 'Fall', 2024),
-('CSCI', 6254, 'M', '15:00', '17:30', null, null, null, 'Fall', 2024),
-('CSCI', 6260, 'R', '18:00', '20:30', null, null, null, 'Fall', 2024),
-('CSCI', 6262, 'W', '18:00', '20:30', null, null, null, 'Fall', 2024),
-('CSCI', 6283, 'T', '18:00', '20:30', null, null, null, 'Fall', 2024),
-('CSCI', 6284, 'M', '18:00', '20:30', null, null, null, 'Fall', 2024),
-('CSCI', 6286, 'W', '18:00', '20:30', null, null, null, 'Fall', 2024),
-('CSCI', 6384, 'W', '15:00', '17:30', null, null, null, 'Fall', 2024),
-('ECE', 6241, 'M', '18:00', '20:30', null, null, null, 'Fall', 2024),
-('ECE', 6242, 'T', '18:00', '20:30', null, null, null, 'Fall', 2024),
-('MATH', 6210, 'W', '18:00', '20:30', null, null, null, 'Fall', 2024),
-('CSCI', 6339, 'R', '16:00', '18:30', null, null, null, 'Fall', 2024),
-('CSCI', 4454, 'W', '15:00', '17:30', null, null, null, 'Fall', 2024);
+('CSCI', 6232, 'M', '18:00', '20:30', 14, null, null, 'Fall', 2024),
+('CSCI', 6233, 'T', '18:00', '20:30', 14, null, null, 'Fall', 2024),
+('CSCI', 6241, 'W', '18:00', '20:30', 14, null, null, 'Fall', 2024),
+('CSCI', 6242, 'R', '18:00', '20:30', 14, null, null, 'Fall', 2024),
+('CSCI', 6246, 'T', '15:00', '17:30', 14, null, null, 'Fall', 2024),
+('CSCI', 6251, 'M', '18:00', '20:30', 14, null, null, 'Fall', 2024),
+('CSCI', 6254, 'M', '15:00', '17:30', 14, null, null, 'Fall', 2024),
+('CSCI', 6260, 'R', '18:00', '20:30', 14, null, null, 'Fall', 2024),
+('CSCI', 6262, 'W', '18:00', '20:30', 14, null, null, 'Fall', 2024),
+('CSCI', 6283, 'T', '18:00', '20:30', 14, null, null, 'Fall', 2024),
+('CSCI', 6284, 'M', '18:00', '20:30', 14, null, null, 'Fall', 2024),
+('CSCI', 6286, 'W', '18:00', '20:30', 14, null, null, 'Fall', 2024),
+('CSCI', 6384, 'W', '15:00', '17:30', 14, null, null, 'Fall', 2024),
+('ECE', 6241, 'M', '18:00', '20:30', 14, null, null, 'Fall', 2024),
+('ECE', 6242, 'T', '18:00', '20:30', 14, null, null, 'Fall', 2024),
+('MATH', 6210, 'W', '18:00', '20:30', 14, null, null, 'Fall', 2024),
+('CSCI', 6339, 'R', '16:00', '18:30', 14, null, null, 'Fall', 2024);
 
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO schedule (course_dept, course_num, schedule_day, start_time, end_time, instructor_id, room, room_capacity, semester, year) VALUES
+('CSCI', 6220, 'R', '16:00', '18:30', 14, null, null, 'Fall', 2024),
+('CSCI', 6220, 'R', '16:00', '18:30', 14, null, null, 'Fall', 2023),
+('CSCI', 6220, 'R', '16:00', '18:30', 14, null, null, 'Fall', 2022),
+('CSCI', 6325, 'M', '18:00', '20:30', 12, null, null, 'Spring', 2024),
+('CSCI', 6325, 'M', '18:00', '20:30', 12, null, null, 'Spring', 2023),
+('CSCI', 6325, 'M', '18:00', '20:30', 12, null, null, 'Spring', 2022);
 """
 cursor.execute(query)
 
@@ -773,6 +800,38 @@ VALUES
 cursor.execute(query)
 
 #END OF TEST APPLICANT APPLICATION
+
+#FOLLOWING CODE INSERTS REQUIREMENTS TO GRADUATE#
+
+query = """
+INSERT INTO MS_requirements VALUES
+('3.0', 30, 2, 2);
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO MS_required_courses VALUES
+('CSCI', 6221, 'SW Paradigms', 3),
+('CSCI', 6212, 'Algorithms', 3),
+('CSCI', 6461, 'Computer Architecture', 3);
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO PhD_requirements VALUES
+('3.5', 36, 30, 1, 0);
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO PhD_required_courses VALUES
+('CSCI', 6221, 'SW Paradigms', 3),
+('CSCI', 6212, 'Algorithms', 3),
+('CSCI', 6461, 'Computer Architecture', 3);
+"""
+cursor.execute(query)
+
+#END OF INSERTION FOR GRADUATION REQUIREMENTS#
 
 db.commit()
 cursor.close()

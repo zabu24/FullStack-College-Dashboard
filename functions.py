@@ -47,13 +47,136 @@ def course_reg_to_course(dept: str, num: str, db: mysql.connector.MySQLConnectio
     cursor.execute("SELECT * FROM course WHERE course.department = %s AND course.course_num = %s", (dept, num))
     course_info = cursor.fetchone()
     return course_info
+def get_filtered_course_schedule(course_num: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
 
+    cursor.execute("SELECT * FROM schedule WHERE course_num LIKE %s", ('%' + course_num + '%',))
+    
+    course_schedule = cursor.fetchall()
+
+    return course_schedule
 
 def phd_registration_check(course_schedule_registration: dict) -> bool:
     for course in course_schedule_registration:
         if course['course_num'] < 6000:
             return False
     return True
+
+def get_requirements(program: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+    if program == 'MS':
+        cursor.execute("SELECT * FROM MS_requirements")
+
+        requirements = cursor.fetchone  ()
+
+    elif program == 'PhD':
+        cursor.execute("SELECT * FROM PhD_requirements")
+
+        requirements = cursor.fetchone()
+
+    return requirements
+
+def get_required_courses(program: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+    if program == 'MS':
+        cursor.execute("SELECT * FROM MS_required_courses")
+
+        required_courses = cursor.fetchall()
+
+    elif program == 'PhD':
+        cursor.execute("SELECT * FROM PhD_required_courses")
+
+        required_courses = cursor.fetchall()
+
+    return required_courses
+def check_form_one(form_one, program: str, db: mysql.connector.MySQLConnection) -> str:
+    required_courses = get_required_courses(program, db)
+    requirements = get_requirements(program, db)
+
+    for course in required_courses:
+        found = 0
+        for form_course in form_one:
+            if course['course_title'] == form_course['title']:
+                found = 1
+        if found == 0:
+            validate = 'Your Form 1 does not meet course requirements!'
+            return validate
+    
+    total_credits = 0
+    total_credits_cs = 0
+    course_outside_cs = 0
+    for course in form_one:
+        total_credits += int(course['credit'])
+        if course['department'] == 'CSCI':
+            total_credits_cs += int(course['credit'])
+        if not course['department'] == 'CSCI':
+            course_outside_cs += 1
+    
+    if total_credits < requirements['min_credit_hours']:
+        validate = 'Your Form 1 does not meet the minimum credit hours!'
+        return validate
+    
+    if program == 'MS':
+        if course_outside_cs > requirements['most_courses_outside_CS']:
+            validate = 'Too many courses outside of CS!'
+            return validate
+    if program == 'PhD':
+        if total_credits_cs < requirements['min_credits_in_cs']:
+            validate = 'Too little credits in CS!'
+            return validate
+
+    validate = 'valid'
+    return validate
+
+def grade_to_points(grade:str) -> int:
+    grade_points = {
+        'A': 4.00,
+        'A-': 3.70,
+        'B+': 3.30,
+        'B': 3.00,
+        'B-': 2.70,
+        'C+': 2.30,
+        'C': 2.00,
+        'C-': 1.70,
+        'D+': 1.30,
+        'D': 1.00,
+        'D-': 0.70,
+        'F': 0.00
+    }
+    return grade_points.get(grade, 0.00)
+
+
+def update_gpa(uid: str, db: mysql.connector.MySQLConnection):
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM course_taken WHERE grade != 'IP' AND university_id = %s", (uid,))
+
+    courses = cursor.fetchall()
+    
+    total_credits = 0
+    total_grade_points = 0
+
+    for course in courses:  
+        total_credits += (int(course['credits']))
+        grade_point = grade_to_points(course['grade']) * (int(course['credits']))
+        total_grade_points += grade_point
+    gpa = total_grade_points / total_credits
+    gpa_rounded = round(gpa, 2)
+    gpa_formatted = "{:.2f}".format(gpa_rounded)
+    return gpa_formatted
+
+def update_grade(uid: str, grade: str, crn: str, db: mysql.connector.MySQLConnection):
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("UPDATE course_taken SET grade = %s WHERE university_id = %s AND crn = %s", (grade, uid, crn))
+
+    updated_gpa = update_gpa(uid, db)
+
+    cursor.execute("UPDATE student SET gpa = %s WHERE uid = %s", (updated_gpa, uid))
+
+    db.commit()
+
+    return
 def check_overlap(course1, course2):
     start_time1, end_time1 = course1
     start_time2, end_time2 = course2
@@ -224,7 +347,11 @@ def overlap_check(course_schedule_registration: dict) -> bool:
 
 def get_course_catalog(db: mysql.connector.MySQLConnection) -> dict:
     cursor = db.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM course LEFT JOIN prerequisite ON course.course_num = prerequisite.course_num")
+    cursor.execute("""SELECT c.department, c.course_num, c.title, c.credit, 
+        p.prereq_one_dep, p.prereq_one_num, 
+        p.prereq_two_dep, p.prereq_two_num
+        FROM course c
+        LEFT JOIN prerequisite p ON c.department = p.course_dep AND c.course_num = p.course_num""")
     course_catalog = cursor.fetchall()
     return course_catalog
 

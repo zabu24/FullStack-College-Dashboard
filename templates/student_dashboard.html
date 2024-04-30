@@ -132,10 +132,37 @@
                 </table>
                 <br>
                 <div class="big-button-container">
-                    <center><input type="submit" class="big-button" name="Process" value="Drop"></center>
+                    <center><input type="submit" class="big-button" name="Process" value="Drop Selected Courses"></center>
                 </div>
             {% else %}
                 Register For Classes!
+                <br>
+            {% endif %}
+            <br>
+            {% if form_one %}
+                <h2 class="applicantdata"> Most Current Form 1 </h2>
+                <br>
+                <table>
+                    <tr>
+                        <th>Department</th>
+                        <th>Course Number</th>
+                        <th>Credits</th>
+                    </tr>
+                    <form action = "/student_dashboard" method = 'POST'>
+                    {% for course in form_classes %}
+                    <tr>
+                        <td>
+                            <p>{{course['dept']}}</p>
+                        </td>
+                        <td>
+                            <p>{{course['course_num']}}</p>
+                        </td>
+                        <td>
+                            <p>{{course['credits']}}</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
             {% endif %}
         </div>
         <div class="flash-messages">

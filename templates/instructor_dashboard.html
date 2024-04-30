@@ -61,7 +61,7 @@
                     <th>University ID</th>
                     <th>Name</th>
                     <th>Current Grade</th>
-                    <th>Assign Grade ()</th>
+                    <th>Assign Grade</th>
                     <th>Update Grade</th>
                 </tr>
                 {% for student in students %}
@@ -75,20 +75,34 @@
                     <td>
                         <p>{{student['grade']}}</p>
                     </td>
-                    <form id="update-grade-form" action="{{url_for('instructor_dashboard')}}" method="POST"></form>
+                    <form id="update-grade-form" action="{{url_for('instructor_dashboard')}}" method="POST">
                     <td>
-                        <p><input type="text" name="new_grade"><br><br></p>
+                        {% if student['grade'] == 'IP' %}
+                            <select name="new_grade">
+                                <option value="A">A</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B">B</option>
+                                <option value="B-">B-</option>
+                                <option value="C+">C+</option>
+                                <option value="C">C</option>
+                                <option value="F">F</option>
+                            </select>
+                        {% else %}
+                            Grade Is Finalized
+                         {% endif %}
                     </td>
                     <td>
                         <p>{% if student['grade'] == 'IP' %}
                                 <center><input type="submit" class="big-button" name="update_grade_button" value="Update Grade"></center>
                                 <input type="hidden" name="student_uid" value="{{student['university_id']}}" />
-                            </form>
+                                <input type="hidden" name="course_crn" value="{{course['crn']}}" />
                             {% else %}
-                                Grade Is Finalized.
+                                Grade Is Finalized
                             {% endif %}
                         </p>
                     </td>
+                    </form>
                 </tr>
                 {% endfor %}
             </table>

@@ -9,7 +9,12 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register For Classes</title>
-</head>
+    <style>
+        .long-input {
+            width: 500px;
+            height: 50px;
+        }
+    </style>
 </head>
 <body>
     <nav class="navigation">
@@ -37,9 +42,17 @@
         <div class="wave"></div>
         <div class="inner_container">
             <h2 class="applicantdata"> Course Registration </h2>
-            Please check the classes you wish to register for. Scroll down to see course catalog.
+            Please check the classes you wish to register for. Scroll down to see course catalog. The following courses are on your form 1:
+            <br>
+            || 
+            {% for course in form_classes %}
+                {{course['dept']}} {{course['course_num']}} ||
+            {% endfor %}
             <br>
             <br>
+            <form action="/register_for_classes" method="GET">
+                <p><input type="text" placeholder="Search By Course Number" name="search" class="long-input"> <button type="submit"><i class="fa fa-search"></i></button></p>
+            </form>
             <table>
                 <tr>
                     <th>Select</th>
