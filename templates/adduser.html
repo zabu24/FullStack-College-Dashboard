@@ -11,26 +11,28 @@
 
 <body>
     <div class="container">
-
         <h1>Add A New User</h1>
-
         <form action="{{ url_for('adduser') }}" method="POST">
             <div class="inner_container">
                 <p>Email: </p>
                 <div class="textfield">
-                    <input type="text" name="email">
+                    <input type="text" name="email" required>
                 </div>
                 <p>Username: </p>
                 <div class="textfield">
-                    <input type="text" name="username">
+                    <input type="text" name="username" required>
                 </div>
                 <p>Password: </p>
                 <div class="textfield">
-                    <input type="text" name="password">
+                    <input type="password" name="password" required>
+                </div>
+                <p>Date of Birth: </p>
+                <div class="textfield">
+                    <input type="date" name="dob" required>
                 </div>
                 <p>Role: </p>
                 <div class="textfield">
-                    <select name="roles" id="roles">
+                    <select name="roles" id="roles" required>
                         <option value="user">User</option>
                         <option value="applicant">Applicant</option>
                         <option value="reviewer">Reviewer</option>
@@ -59,7 +61,6 @@
         </form>
     </div>
     <script type="text/javascript" src="static/scriptapp.js"></script>
-
 </body>
 
 </html>

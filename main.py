@@ -1866,30 +1866,54 @@ def adduser():
     """Add a new user to the database (from sysadmin)"""
 
     if request.method == "POST":
-
         email = request.form.get("email")
         username = request.form.get("username")
         password = request.form.get("password")
         role = request.form.get("roles")
         check_return = request.form.get("Return")
 
+        # Check if the "Return" button is clicked
         if check_return:
-            return redirect(url_for("adminhome"))
+            return redirect(url_for("adminhome"))  # Redirect to the desired page if "Return" is clicked
+
+        # Fetch the date of birth string and validate it
+        dob_str = request.form.get("dob")
+        if not dob_str:
+            flash("Please provide a date of birth", "Failed")
+            return render_template("adduser.html")
+
+        try:
+            # Convert dob_str to datetime object
+            dob = datetime.strptime(dob_str, '%Y-%m-%d')
+        except ValueError:
+            flash("Invalid date format. Please use YYYY-MM-DD", "Failed")
+            return render_template("adduser.html")
 
         if not all([email, username, password, role]):
             flash("Please fill in all fields", "Failed")
             return render_template("adduser.html")
         else:
             try:
-                add_user(email, username, password, connect_db(), role)
-                flash("User Sucessfully Created", "Success")
+                add_user(
+                    email=email,
+                    username=username,
+                    password=password,
+                    first_name="",
+                    last_name="",
+                    dob_str=dob_str,
+                    street_address="",
+                    city="",
+                    state="",
+                    postal_code="",
+                    db=connect_db(),
+                    role=role
+                )
+                flash("User Successfully Created", "Success")
             except Exception as e:
-                print(e)
-                flash("Internal Server Error", "Failed")
+                print(e)  # Print the actual exception for debugging
+                flash("An error occurred: " + str(e), "Failed")
 
     return render_template("adduser.html")
-
-
 # allows an admin to view completed review forms in the case a reviewer wants to redo a review form
 @app.route("/adminreview", methods=["GET", "POST"])
 def adminreview():
