@@ -564,8 +564,8 @@ def get_course_schedule(db: mysql.connector.MySQLConnection) -> dict:
 def get_form_one(uid: str, db: mysql.connector.MySQLConnection) -> dict:
     cursor = db.cursor(dictionary=True)
 
-    query = "SELECT * from forms WHERE forms.submitted_university_id = %s ORDER BY form_id DESC LIMIT 1"
-    parameters = (str(uid),)
+    query = "SELECT * FROM forms WHERE forms.submitted_university_id = %s ORDER BY form_id DESC LIMIT 1"
+    parameters = (uid,)
 
     cursor.execute(query, parameters)
 
@@ -581,15 +581,55 @@ def get_form_classes(uid: str, db: mysql.connector.connection.MySQLConnection) -
 
         return None
     
-    query = "SELECT * FROM forms_classes WHERE forms_classes.submitted_university_id  = %s"
-    parameters = (str(uid),)
+    query = "SELECT * FROM forms_classes WHERE forms_classes.university_id  = %s"
+    parameters = (uid,)
 
     cursor.execute(query, parameters)
 
     form_classes = cursor.fetchall()
 
     return form_classes
+def approve_form_one(uid:str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
 
+    cursor.execute('UPDATE forms SET approved = 1 WHERE submitted_university_id = %s', (uid,))
+
+    cursor.execute('UPDATE student SET advising_hold = 1 WHERE uid = %s', (uid,))
+
+    return
+
+def get_applicants(db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM user WHERE role = 'applicant'")
+
+    applicants = cursor.fetchall()
+
+    return applicants
+def get_assigned_classes(user_id: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM schedule WHERE instructor_id = %s", (user_id,))
+
+    assigned_classes = cursor.fetchall()
+
+    return assigned_classes
+def get_students_in_class(crn: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM course_taken JOIN student ON course_taken.university_id = student.uid JOIN user ON student.user_id = user.user_id WHERE crn = %s", (crn,))
+
+    students = cursor.fetchall()
+
+    return students
+def get_class(crn: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM schedule WHERE crn = %s", (crn,))
+
+    class_ = cursor.fetchone()
+
+    return class_
 def get_app_data(user_id: str, db: mysql.connector.connection.MySQLConnection) -> dict:
     """Retrieves all application data for the specified user"""
 
@@ -1436,7 +1476,7 @@ def get_pending_review_form(db: mysql.connector.connection.MySQLConnection) -> d
 
     cursor = db.cursor(dictionary=True)
     cursor.execute(
-        f"SELECT * FROM reviewform INNER JOIN application ON finaldecision = decision and reviewid = applicationid LEFT JOIN transcript ON transcript.transcriptid = applicationid LEFT JOIN recommendationletter ON applicationid = letterid WHERE finaldecision = 'undecided' AND review_status = 'reviewed' AND transcriptstatus = 'received' AND recommendationletter.all_recieved = 'received'"
+        f"SELECT * FROM reviewform INNER JOIN application ON finaldecision = decision and reviewid = applicationid LEFT JOIN transcript ON transcript.transcriptid = applicationid LEFT JOIN recommendationletter ON applicationid = letterid WHERE finaldecision = 'undecided' AND review_status = 'reviewed' AND transcriptstatus = 'received' AND recommendationletter.all_received = 'received'"
     )
     info = cursor.fetchall()
 

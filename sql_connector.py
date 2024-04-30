@@ -165,7 +165,7 @@ CREATE TABLE application (
         'application incomplete', 'application complete and under review', 'decision'
     ) DEFAULT NULL, `decision` enum(
         'admit', 'admit with aid', 'reject', 'undecided'
-    ) DEFAULT NULL, `timestamp` date NOT NULL, `firstname` varchar(50) DEFAULT NULL, `lastname` varchar(50) DEFAULT NULL, `address` varchar(255) DEFAULT NULL, `ssn` varchar(255) UNIQUE, `phonenumber` varchar(255) DEFAULT NULL, `degreessought` enum('MS', 'PHD') DEFAULT NULL, `areas_interest` varchar(255) DEFAULT NULL, `priordegrees` enum('BS', 'MS') DEFAULT NULL, `greverbal` varchar(3) DEFAULT NULL, `grequantitative` varchar(3) DEFAULT NULL, `greyearofexam` varchar(4) DEFAULT NULL, `greadvancedscore` varchar(3) DEFAULT NULL, `greadvancedsubject` varchar(255) DEFAULT NULL, `priorwork` varchar(255) DEFAULT NULL, `uid` int UNIQUE, `semester` varchar(10) DEFAULT NULL, `year` varchar(4) DEFAULT NULL, 
+    ) DEFAULT NULL, `timestamp` date NOT NULL, `firstname` varchar(50) DEFAULT NULL, `lastname` varchar(50) DEFAULT NULL, `address` varchar(255) DEFAULT NULL, `ssn` varchar(255) UNIQUE, `phonenumber` varchar(255) DEFAULT NULL, `degreessought` enum('MS', 'PHD') DEFAULT NULL, `areas_interest` varchar(255) DEFAULT NULL, `priordegrees` enum('BS', 'MS') DEFAULT NULL, `greverbal` varchar(3) DEFAULT NULL, `grequantitative` varchar(3) DEFAULT NULL, `greyearofexam` varchar(4) DEFAULT NULL, `greadvancedscore` varchar(3) DEFAULT NULL, `greadvancedsubject` varchar(255) DEFAULT NULL, `priorwork` varchar(255) DEFAULT NULL, `uid` varchar(255) UNIQUE, `semester` varchar(10) DEFAULT NULL, `year` varchar(4) DEFAULT NULL, 
     `transcript_submission`   enum('online', 'email', 'mail') DEFAULT NULL,
     `transcript_submission_received`  enum('received', 'not received') DEFAULT 'not received',
     `transcript_filename`     varchar(100) DEFAULT NULL,
@@ -200,7 +200,7 @@ CREATE TABLE IF NOT EXISTS recommendationletter (
     `rec_letter_three` varchar(255) DEFAULT NULL, 
     `status_three` enum('received', 'not received') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'not received', 
     code varchar(100) DEFAULT NULL,
-    all_recieved enum('recieved', 'not received') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'not received', 
+    all_received enum('received', 'not received') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'not received', 
     PRIMARY KEY (`letterid`), KEY `user_id` (`user_id`), CONSTRAINT `recommendationletter_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`)
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
 """
@@ -736,20 +736,43 @@ INSERT INTO schedule (course_dept, course_num, schedule_day, start_time, end_tim
 """
 cursor.execute(query)
 
+#END OF COURSE AND PREREQUISITE INSERTIONS#
 
+#THE FOLLOWING CODE INSERTS A TEST APPLICATION FOR THE TEST APPLICANT USER WITH ASSOCIATED TABLES#
 
+query = """
+INSERT INTO transcript 
+(transcriptid, user_id, transcriptstatus)
+VALUES
+(1, 9, 'not received')
+"""
+cursor.execute(query)
 
+query = """
+INSERT INTO recommendationletter 
+(letterid, user_id, rec_name_one, rec_email_one, rec_letter_one, status_one, code, all_received)
+VALUES
+(1, 9, 'John Park', 'wizgm8@gmail.com', 'very good student', 'received', '2024-04-29 17:25:09.570334', 'received')
+"""
+cursor.execute(query)
 
+query = """
+INSERT INTO priordegrees 
+(applicationid, user_id, degree_type, year, gpa, school, major)
+VALUES
+(1, 9, 'BS', '2004', '3.00', 'George Washington University', 'Computer Science')
+"""
+cursor.execute(query)
 
+query = """
+INSERT INTO application 
+(applicationid, user_id, status, decision, timestamp, firstname, lastname, address, ssn, phonenumber, degreessought, areas_interest, priordegrees, uid, semester, year, transcript_submission, transcript_submission_received)
+VALUES
+(1, 9, 'application complete and under review', 'undecided', 2024-04-29, 'fapplicant', 'lapplicant', '123 Admin St., City, State 00000', '111-11-1111', '224-221-1575', 'MS', 'Computer Science', 'BS', '00000002', 'Fall', '2025', 'mail', 'received')
+"""
+cursor.execute(query)
 
-
-
-
-
-
-
-
-
+#END OF TEST APPLICANT APPLICATION
 
 db.commit()
 cursor.close()
