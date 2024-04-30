@@ -1402,38 +1402,37 @@ def get_users(db) -> dict:
     return users
 
 
-def delete_user(
-    user_id: str, role: str, db: mysql.connector.connection.MySQLConnection
-) -> None:
+def delete_user(user_id: str, role: str, db: mysql.connector.connection.MySQLConnection) -> None:
     """Deletes a user from the database"""
 
     cursor = db.cursor()
 
-    if role in ["reviewer", "chair"]:
-        # Delete user from the been_reviewed table
-        cursor.execute(f" DELETE FROM been_reviewed WHERE reviewerid = '{user_id}'")
-        # Delete user from the reviewform table
-        cursor.execute(f" DELETE FROM reviewform WHERE reviewerid = '{user_id}'")
-    else:
+    try:
+        if role in ["reviewer", "chair"]:
+            # Delete user from the been_reviewed table
+            cursor.execute(f"DELETE FROM been_reviewed WHERE reviewerid = '{user_id}'")
+            # Delete user from the reviewform table
+            cursor.execute(f"DELETE FROM reviewform WHERE reviewerid = '{user_id}'")
+        else:
+            # Delete user from related tables
+            cursor.execute(f"DELETE FROM schedule WHERE instructor_id = '{user_id}'")
+            cursor.execute(f"DELETE FROM been_reviewed WHERE reviewid = '{user_id}'")
+            cursor.execute(f"DELETE FROM reviewform WHERE user_id = '{user_id}'")
+            cursor.execute(f"DELETE FROM recommendationletter WHERE user_id = '{user_id}'")
+            cursor.execute(f"DELETE FROM transcript WHERE user_id = '{user_id}'")
+            cursor.execute(f"DELETE FROM priordegrees WHERE user_id = '{user_id}'")
+            cursor.execute(f"DELETE FROM application WHERE user_id = '{user_id}'")
 
-        # app_id = reviewid, need review id to remove from been_reviewed
-        review_id = get_app_id(connect_db(), user_id)
+        # Delete user from the user table
+        cursor.execute(f"DELETE FROM user WHERE user_id = '{user_id}'")
 
-        # Delete user from the been_reviewed table
-        cursor.execute(f" DELETE FROM been_reviewed WHERE reviewid = '{review_id}'")
-        # Delete user from the reviewform table
-        cursor.execute(f" DELETE FROM reviewform WHERE user_id = '{user_id}'")
-        # Delete user from the recommendationletter table
-        cursor.execute(f" DELETE FROM recommendationletter WHERE user_id = '{user_id}'")
-        # Delete user from the transcript table
-        cursor.execute(f" DELETE FROM transcript WHERE user_id = '{user_id}'")
-        # Delete user from the priordegrees table
-        cursor.execute(f" DELETE FROM priordegrees WHERE user_id = '{user_id}'")
-        # Delete user from the application table
-        cursor.execute(f" DELETE FROM application WHERE user_id = '{user_id}'")
-
-    # Delete user from the user table
-    cursor.execute(f"DELETE FROM user WHERE user_id = '{user_id}'")
+        db.commit()
+        print("User successfully deleted.")
+    except mysql.connector.Error as error:
+        db.rollback()
+        print("Error:", error)
+    finally:
+        cursor.close()
 
     db.commit()
 
