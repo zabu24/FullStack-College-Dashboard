@@ -51,6 +51,9 @@
                 </div>
             </form>
             <br>
+            <form action="/instructor_dashboard" method="GET">
+                <p><input type="text" placeholder="Search Student By UID" name="search" class="long-input"> <button type="submit"><i class="fa fa-search"></i></button></p>
+            </form>
             {% else %}
                 No Current Assigned Classes
             {% endif %}
@@ -109,6 +112,50 @@
             <br>
             {% elif not students and course %}
                 No Students Registered For {{course['course_dept']}} {{course['course_num']}} - {{course['crn']}} 
+            {% endif %}
+            {% if specific_student %}
+            <h2 class="applicantdata"> Student with UID: {{search_query}}</h2>
+            <table>
+                <tr>
+                    <th>Department</th>
+                    <th>Course Number</th>
+                    <th>CRN</th>
+                </tr>
+                {% for course in specific_student %}
+                <tr>
+                    <td>
+                        <p>{{course['course_dept']}}</p>
+                    </td>
+                    <td>
+                        <p>{{course['course_num']}}</p>
+                    </td>
+                    <td>
+                        <p>{{course['crn']}}</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+            <br>
+            {% endif %}
+            {% if all_students %}
+            <h2 class="applicantdata"> All Students Across All Classes</h2>
+            <table>
+                <tr>
+                    <th>University ID</th>
+                    <th>CRN</th>
+                </tr>
+                {% for student in all_students %}
+                <tr>
+                    <td>
+                        <p>{{student['university_id']}}</p>
+                    </td>
+                    <td>
+                        <p>{{student['crn']}}</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+            <br>
             {% endif %}
         </div>
         <div class="flash-messages">

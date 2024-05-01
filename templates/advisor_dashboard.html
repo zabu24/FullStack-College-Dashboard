@@ -166,6 +166,13 @@
                             {% endfor %}
                         </table>
                         <br>
+                        {% if thesis %}
+                            <h2 class="applicantdata"> Thesis </h2>
+                            <br>
+                            <textarea type="text" id="thesis" rows="15" cols="75" readonly> {{thesis['thesis']}} </textarea>
+                        {% else %}
+                            Not Submitted
+                        {% endif %}</p>
                         {% if form_one['approved'] %}
                             <center>You Have Approved This Form 1</center>
                         {% else %}

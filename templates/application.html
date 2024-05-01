@@ -40,7 +40,7 @@
         <div class="view">
             <div class="application_container">
                 <div class="personalacademicdiv">
-                    <form class="appform" action="{{ url_for('application') }}" method="POST">
+                    <form class="appform" action="{{ url_for('application') }}" method="POST" enctype="multipart/form-data">
                         <div class="flash-messages">
                             {% with messages = get_flashed_messages(with_categories=True) %}
                             {% if messages %}
