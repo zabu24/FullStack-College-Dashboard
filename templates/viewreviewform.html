@@ -207,7 +207,7 @@
                 </p>
             </div>
 
-            {% if session['role'] == 'grad_sec' or session['role'] == 'cac' %}
+            {% if session['role'] == 'cac' or session['role'] == 'grad_sec' %}
             <div class="datafield">
                 <p>Final Decision:
                     <input type="radio" name="final_decision" value="admit with aid">
@@ -218,10 +218,9 @@
                     <label for="Reject">Reject </label>
                 </p>
             </div>
-            {% endif %}
             <button class="submit" type="submit" name="Submit" value="Submit">Submit Final Decision</button>
+            {% endif %}
             <a href="/roleportal">Return</a>
-
         </form>
         <div class="flash-messages">
             {% with messages = get_flashed_messages(with_categories=True) %}

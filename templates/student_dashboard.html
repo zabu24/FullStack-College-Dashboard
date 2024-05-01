@@ -44,10 +44,10 @@
                 <p><b>Major: </b>{{student_information['major']}}</p>
                 <p><b>GPA: </b>{{student_information['gpa']}}</p>
                 <p><b>Applied to Graduate: </b>
-                    {% if student_information['cleared'] == 0 %}
-                        No
-                    {% else %}
+                    {% if graduation_application %}
                         Yes
+                    {% else %}
+                        No
                     {% endif %}</p>
                 <p><b>Cleared to Graduate: </b>
                     {% if student_information['cleared'] == 0 %}
@@ -73,6 +73,14 @@
                     {% else %}
                         Yes
                     {% endif %}</p>
+                {% if student_information['program'] == 'PhD' %}
+                    <p><b>Thesis: </b>
+                        {% if thesis %}
+                            Submitted
+                        {% else %}
+                            Not Submitted
+                        {% endif %}</p>
+                {% endif %}
             </div>
             <br>
             <br>
@@ -93,7 +101,63 @@
                         <th>DROP </th>
                     </tr>
                     <form action = "/student_dashboard" method = 'POST'>
-                    {% for course in courses_taken %}
+                        {% for course in courses_taken %}
+                        <tr>
+                            <td>
+                                <p>{{course['dept']}}</p>
+                            </td>
+                            <td>
+                                <p>{{course['course_num']}}</p>
+                            </td>
+                            <td>
+                                <p>{{course['course_title']}}</p>
+                            </td>
+                            <td>
+                                <p>{{course['credits']}}</p>
+                            </td>
+                            <td>
+                                <p>{{course['semester_taken']}}</p>
+                            </td>
+                            <td>
+                                <p>{{course['year']}}</p>
+                            </td>
+                            <td>
+                                <p>{{course['grade']}}</p>
+                            </td>
+                            <td>
+                                <p>{{course['crn']}}</p>
+                            </td>
+                            <td>
+                                <p>{% if course['grade'] == 'IP' %}
+                                        <input type="checkbox" name = "select_{{course['dept']}}{{course['course_num']}}{{course['crn']}}"> 
+                                    {% else %}
+                                        Cannot Drop
+                                    {% endif %}
+                                </p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                    <br>
+                    <div class="big-button-container">
+                        <center><input type="submit" class="big-button" id = "Process" name="Process" value="Drop Selected Courses"></center>
+                    </div>
+                    </form>
+            {% else %}
+                Register For Classes!
+                <br>
+            {% endif %}
+            <br>
+            {% if form_one %}
+                <h2 class="applicantdata"> Most Current Form 1 </h2>
+                <br>
+                <table>
+                    <tr>
+                        <th>Department</th>
+                        <th>Course Number</th>
+                        <th>Credits</th>
+                    </tr>
+                    {% for course in form_classes %}
                     <tr>
                         <td>
                             <p>{{course['dept']}}</p>
@@ -102,40 +166,38 @@
                             <p>{{course['course_num']}}</p>
                         </td>
                         <td>
-                            <p>{{course['course_title']}}</p>
-                        </td>
-                        <td>
                             <p>{{course['credits']}}</p>
-                        </td>
-                        <td>
-                            <p>{{course['semester_taken']}}</p>
-                        </td>
-                        <td>
-                            <p>{{course['year']}}</p>
-                        </td>
-                        <td>
-                            <p>{{course['grade']}}</p>
-                        </td>
-                        <td>
-                            <p>{{course['crn']}}</p>
-                        </td>
-                        <td>
-                            <p>{% if course['grade'] == 'IP' %}
-                                    <input type="checkbox" name = "select_{{course['dept']}}{{course['course_num']}}{{course['crn']}}"> 
-                                {% else %}
-                                    Cannot Drop
-                                {% endif %}
-                            </p>
                         </td>
                     </tr>
                     {% endfor %}
                 </table>
-                <br>
-                <div class="big-button-container">
-                    <center><input type="submit" class="big-button" name="Process" value="Drop"></center>
-                </div>
+            {% endif %}
+            <br>
+            {% if student_information['program'] == 'PhD' %}
+                {% if thesis %}
+                    <h2 class="applicantdata"> Thesis </h2>
+                    <br>
+                    <textarea type="text" id="thesis" rows="15" cols="75" readonly> {{thesis['thesis']}} </textarea>
+                {% else %}
+                    Not Submitted
+                {% endif %}</p>
+            {% endif %}
+            <br>
+            <h2 class="applicantdata"> Graduation </h2>
+            <br>
+            {% if graduation_application %}
+                <p></p>You Have Applied To Graduate</p>
             {% else %}
-                Register For Classes!
+            <form action = "/student_dashboard" method = 'POST'>
+                <div class="big-button-container">
+                    <center><input type="submit" class="big-button" id = "graduation" name="graduation" value="Apply For Graduation"></center>
+                </div>
+            </form>
+            {% endif %}
+            <br>
+            <h2 class="applicantdata"> Status </h2>
+            {% if graduation_application['approved'] %}
+                <p>Congratulations! You Have Been Cleared For Graduation!</p>
             {% endif %}
         </div>
         <div class="flash-messages">
@@ -153,10 +215,10 @@
     <script type="text/javascript" src="static/scriptapp.js"></script>
     {% if message %}
         <script>
-            function empty_form(message){
+            function message(message){
                 alert(message)
             }
-            empty_form("{{message}}")
+            message("{{message}}")
         </script>   
     {% endif %}
 </body>

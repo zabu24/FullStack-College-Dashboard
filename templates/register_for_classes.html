@@ -8,8 +8,13 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Graduate Student</title>
-</head>
+    <title>Register For Classes</title>
+    <style>
+        .long-input {
+            width: 500px;
+            height: 50px;
+        }
+    </style>
 </head>
 <body>
     <nav class="navigation">
@@ -37,8 +42,23 @@
         <div class="wave"></div>
         <div class="inner_container">
             <h2 class="applicantdata"> Course Registration </h2>
-            Please check the classes you wish to register for. Scroll down to see course catalog.
+            Please check the classes you wish to register for. Scroll down to see course catalog. The following courses are on your form 1:
             <br>
+            || 
+            {% for course in form_classes %}
+                {{course['dept']}} {{course['course_num']}} ||
+            {% endfor %}
+            <br>
+            <br>
+            <form action="/register_for_classes" method="GET">
+                <p><input type="text" placeholder="Search By Course Number" name="search" class="long-input"> <button type="submit"><i class="fa fa-search"></i></button></p>
+            </form>
+            <br>
+            <form action="/register_for_classes" method="POST">
+                <div class="big-button-container">
+                    <center><input type="submit" class="big-button" id = "filter_check" name="filter_check" value="Filter By Checked" onclick="get_filtered(event)"></center>
+                </div>
+            </form>
             <br>
             <table>
                 <tr>
@@ -55,8 +75,8 @@
                 <form action = "/register_for_classes" method = 'POST'>
                 {% for course in course_schedule %}
                 <tr>
-                    <td> <input type="checkbox" name = "select_{{course['course_dept']}}{{course['course_num']}}{{course['crn']}}"> </td>
-
+                    <td> <input type="checkbox" id = "select_{{course['course_dept']}}{{course['course_num']}}{{course['crn']}}" name = "select_{{course['course_dept']}}{{course['course_num']}}{{course['crn']}}"> </td>
+                        
                     <td>
                         <p>{{course['course_dept']}}</p>
                     </td>
@@ -148,5 +168,49 @@
             empty_form("{{message}}")
         </script>   
     {% endif %}
+    <script>
+        function saveCheckboxStates(){
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach((checkbox) => {
+                localStorage.setItem(checkbox.id, checkbox.checked);
+            });
+        }
+        function loadCheckboxStates(){
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach((checkbox) => {
+                const savedState = localStorage.getItem(checkbox.id);
+                if(savedState !== null){
+                    checkbox.checked = savedState === 'true';
+                }
+            });
+        }
+    
+        const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+        checkboxes.forEach((checkbox) => {
+            checkbox.addEventListener('change', saveCheckboxStates);
+        });
+    
+        document.addEventListener('DOMContentLoaded', loadCheckboxStates);
+
+
+        document.getElementById("filter_check").addEventListener("click", function(event) {
+            const filtered = [];
+            let amount = 0;
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            for (let i = 0; i < checkboxes.length; i++) {
+                if (checkboxes[i].checked) {
+                    filtered.push(checkboxes[i].id);
+                    amount++;
+                }
+            }
+            $.get(
+                url="/register_for_classes",
+                data={filteredArray:filtered}, 
+                success=function(data) {
+                alert('page content: ' + data);
+                }
+            );
+        });
+    </script>
 </body>
 </html>

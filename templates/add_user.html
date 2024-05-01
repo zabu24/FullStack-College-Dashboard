@@ -11,7 +11,7 @@
         {% if error %}
             <p>{{ error }}</p>
         {% endif %}
-        <form action="/add_user" method="post">
+        <form action="{{ url_for('add_user') }}" method="post">
             <div>
                 <label for="fname">First Name:</label>
                 <input type="text" id="fname" name="fname" required>
@@ -61,6 +61,7 @@
             <button type="submit">Add User</button>
         </form>
     </main>
+    <a href="{{ url_for('adminhome') }}">Back to Dashboard</a>
     <script>
         function toggleProgramDropdown() {
             var roleDropdown = document.getElementById("role");
@@ -81,5 +82,4 @@
         }
     </script>
 </body>
-<a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
 </html>
