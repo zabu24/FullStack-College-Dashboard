@@ -9,7 +9,13 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transcript Review</title>
+    <title>Assign Advisor</title>
+    <style>
+        .long-input {
+            width: 500px;
+            height: 50px;
+        }
+    </style>
 </head>
 
 <body>
@@ -24,69 +30,69 @@
                 </div>
             </div>
         </div>
-        {% if session['role'] == 'chair' %}
         <div class="nav-items">
-            <a class="logout" href="/roleportal">Home <i class="fa fa-home"></i></a>
-            <a class="logout" href="/gschome">Final Review <i class="fa fa-th-large"></i></a>
-            <a class="logout" href="/transcriptreview">Transcripts <i class="fa fa-clipboard"></i></a>
-            <a class="logout" href="/reviewhome">Reviews <i class="fa-solid fa-magnifying-glass"></i></a>
-            <a class="logout" href="/history">History <i class="fa fa-list"></i></a>
-            <a class="logout" href="/logout">Logout <i class="fa fa-sign-out"></i></a>
-        </div>
-        {% elif session['role'] == 'grad_sec' %}
-        <div class="nav-items">
+            <a class="logout" href="/students">Students <i class="fa fa-edit"></i></a>
             <a class="logout" href="/roleportal">Home <i class="fa fa-home"></i></a>
             <a class="logout" href="/gschome">Final Review <i class="fa-solid fa-magnifying-glass"></i></a>
-            <a class="logout" href="/transcriptreview">Transcripts <i class="fa fa-clipboard"></i></a>
+            <a class="logout" href="/applications">Applications <i class="fa fa-clipboard"></i></a>
+            <a class="logout" href="/assign_advisor">Assign Advisors <i class="fa fa-plus" aria-hidden="true"></i></a>
+            <a class="logout" href="/profile">Profile <i class="fa fa-user-circle"></i></a>
             <a class="logout" href="/logout">Logout <i class="fa fa-sign-out"></i></a>
         </div>
-        {% elif session['role'] == 'grad_sec' %}
-
-        {% endif %}
     </nav>
     <div class="container">
         <div class="wave"></div>
         <div class="wave"></div>
         <div class="wave"></div>
         <div class="inner_container">
-            {% if review_info %}
-            <h2 class="applicantdata"> Pending Transcripts </h2>
+            <h2 class="applicantdata"> All Students </h2>
+            <form action="/assign_advisor" method="GET">
+                <p><input type="text" placeholder="Search Student By UID or Last Name" name="search" class="long-input"> <button type="submit"><i class="fa fa-search"></i></button></p>
+            </form>
+            <br>
+            {% if students %}
             <table>
                 <tr>
-                    <th>Applicant ID</th>
+                    <th>University ID</th>
+                    <th>User ID</th>
                     <th>Name</th>
-                    <th>Documents</th>
-                    <th>Transcript Status</th>
+                    <th>Advisor ID</th>
+                    <th>Reassign Advisor</th>
+                    <th>Update</th>
                 </tr>
-                {% for app in review_info %}
+                {% for student in students %}
                 <tr>
                     <td>
-                        <p>{{app['user_id']}}</p>
+                        <p>{{student['uid']}}</p>
                     </td>
                     <td>
-                        <p>{{app['lastname']}}, {{app['firstname']}}</p>
+                        <p>{{student['user_id']}}</p>
                     </td>
                     <td>
-                        <a class="logout" href="/gsc_studentinfo?user_id={{app['user_id']}}"> View </a>
+                        <p>{{student['last_name']}}, {{student['first_name']}}</p>
                     </td>
                     <td>
-                        <form action="/transcriptreview" method="POST">
-                            <input type="hidden" name="user_id" value="{{app['user_id']}}">
-                            <select class="options" name="new_transcript_status" style="text-transform: capitalize;"
+                        <p>{{student['advisor_id']}}</p>
+                    </td>
+                    <form action="{{url_for('assign_advisor')}}" method="POST">
+                        <td>
+                            <input type="hidden" name="user_id" value="{{student['user_id']}}">
+                            <select class="options" name="new_advisor" style="text-transform: capitalize;"
                                 required>
-                                <option value="{{app['transcriptstatus']}}" selected hidden>
-                                    {{app['transcriptstatus']}}</option>
-                                <option value="received">Received</option>
-                                <option value="not received">Not Received</option>
+                                {% for advisor in advisors %}
+                                    <option value="{{advisor['user_id']}}">{{advisor['first_name']}} {{advisor['last_name']}} - {{advisor['user_id']}}</option>
+                                {% endfor %}
                             </select>
-                            <button type="submit">Update</button>
-                        </form>
-                    </td>
+                        </td>
+                        <td>
+                            <button type="submit">Reassign</button>
+                        </td>
+                    </form>
                 </tr>
                 {% endfor %}
             </table>
             {% else %}
-            <p>No transcripts</p>
+            <p>No Students</p>
             {% endif %}
 
         </div>
@@ -102,6 +108,14 @@
             {% endwith %}
         </div>
     </div>
+    {% if message %}
+        <script>
+            function empty_form(message){
+                alert(message)
+            }
+            empty_form("{{message}}")
+        </script>   
+    {% endif %}
     <script type=" text/javascript" src="static/scriptapp.js"></script>
 </body>
 

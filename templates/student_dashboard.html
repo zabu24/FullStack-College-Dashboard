@@ -183,12 +183,22 @@
                 {% endif %}</p>
             {% endif %}
             <br>
+            <h2 class="applicantdata"> Graduation </h2>
             <br>
+            {% if graduation_application %}
+                <p></p>You Have Applied To Graduate</p>
+            {% else %}
             <form action = "/student_dashboard" method = 'POST'>
                 <div class="big-button-container">
                     <center><input type="submit" class="big-button" id = "graduation" name="graduation" value="Apply For Graduation"></center>
                 </div>
             </form>
+            {% endif %}
+            <br>
+            <h2 class="applicantdata"> Status </h2>
+            {% if graduation_application['approved'] %}
+                <p>Congratulations! You Have Been Cleared For Graduation!</p>
+            {% endif %}
         </div>
         <div class="flash-messages">
             {% with messages = get_flashed_messages(with_categories=True) %}

@@ -6,8 +6,8 @@ db = mysql.connector.connect(
     password="amzamzamz",
     database="university"
 )
-cursor = db.cursor()
 
+cursor = db.cursor()
 
 cursor.execute("SET FOREIGN_KEY_CHECKS = 0")
 
@@ -166,7 +166,12 @@ CREATE TABLE application (
         'application incomplete', 'application complete and under review', 'decision'
     ) DEFAULT NULL, `decision` enum(
         'admit', 'admit with aid', 'reject', 'undecided'
-    ) DEFAULT NULL, `timestamp` date NOT NULL, `firstname` varchar(50) DEFAULT NULL, `lastname` varchar(50) DEFAULT NULL, `address` varchar(255) DEFAULT NULL, `ssn` varchar(255) UNIQUE, `phonenumber` varchar(255) DEFAULT NULL, `degreessought` enum('MS', 'PHD') DEFAULT NULL, `areas_interest` varchar(255) DEFAULT NULL, `priordegrees` enum('BS', 'MS') DEFAULT NULL, `greverbal` varchar(3) DEFAULT NULL, `grequantitative` varchar(3) DEFAULT NULL, `greyearofexam` varchar(4) DEFAULT NULL, `greadvancedscore` varchar(3) DEFAULT NULL, `greadvancedsubject` varchar(255) DEFAULT NULL, `priorwork` varchar(255) DEFAULT NULL, `uid` varchar(255) UNIQUE, `semester` varchar(10) DEFAULT NULL, `year` varchar(4) DEFAULT NULL, 
+    ) DEFAULT NULL, `timestamp` date NOT NULL, `firstname` varchar(50) DEFAULT NULL, 
+    `lastname` varchar(50) DEFAULT NULL, `address` varchar(255) DEFAULT NULL, 
+    `ssn` varchar(255) UNIQUE, `phonenumber` varchar(255) DEFAULT NULL, 
+    `degreessought` enum('MS', 'PHD') DEFAULT NULL, 
+    `areas_interest` varchar(255) DEFAULT NULL, `priordegrees` enum('BS', 'MS') DEFAULT NULL, 
+    `greverbal` varchar(3) DEFAULT NULL, `grequantitative` varchar(3) DEFAULT NULL, `greyearofexam` varchar(4) DEFAULT NULL, `greadvancedscore` varchar(3) DEFAULT NULL, `greadvancedsubject` varchar(255) DEFAULT NULL, `priorwork` varchar(255) DEFAULT NULL, `uid` varchar(255) UNIQUE, `semester` varchar(10) DEFAULT NULL, `year` varchar(4) DEFAULT NULL, 
     `transcript_submission`   enum('online', 'email', 'mail') DEFAULT NULL,
     `transcript_submission_received`  enum('received', 'not received') DEFAULT 'not received',
     `transcript_filename`     varchar(100) DEFAULT NULL,
@@ -209,7 +214,19 @@ cursor.execute(query)
 
 query = """
 CREATE TABLE reviewform (
-    `reviewid` int NOT NULL AUTO_INCREMENT, `user_id` int DEFAULT NULL, `reviewerid` int NOT NULL, `rating` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `generic` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `credible` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `gas_decision` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `missing_course` varchar(255) DEFAULT NULL, `reasons_reject` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `reviewer_comment` varchar(255) DEFAULT NULL, `recommended_advisor` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, `review_status` varchar(255) DEFAULT NULL, `finaldecision` enum(
+    `reviewid` int NOT NULL AUTO_INCREMENT, 
+    `user_id` int DEFAULT NULL, 
+    `reviewerid` int NOT NULL, 
+    `rating` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, 
+    `generic` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, 
+    `credible` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, 
+    `gas_decision` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, 
+    `missing_course` varchar(255) DEFAULT NULL, 
+    `reasons_reject` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, 
+    `reviewer_comment` varchar(255) DEFAULT NULL, 
+    `recommended_advisor` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL, 
+    `review_status` varchar(255) DEFAULT NULL, 
+    `finaldecision` enum(
         'reject', 'admit', 'admit with aid', 'undecided'
     ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'undecided', `timestamp` date DEFAULT NULL, PRIMARY KEY (`reviewid`, `reviewerid`), UNIQUE KEY `unique_reviewerid_user_id` (`reviewerid`, `user_id`), KEY `user_id_index` (`user_id`)
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
@@ -233,7 +250,7 @@ cursor.execute(query)
 query = """
 CREATE TABLE IF NOT EXISTS pre_app (
     `user_id` int NOT NULL AUTO_INCREMENT, `email` varchar(50) NOT NULL, `username` varchar(50) NOT NULL, `password` varchar(50) NOT NULL, `role` enum(
-        'applicant', 'admin', 'reviewer', 'user', 'gs', 'chair'
+        'applicant', 'admin', 'reviewer', 'user', 'gs', 'cac'
     ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'user', PRIMARY KEY (`user_id`, `email`)
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
 """
@@ -312,7 +329,7 @@ CREATE TABLE IF NOT EXISTS user(
     last_name           VARCHAR(50),
     dob                 date,
     address             VARCHAR(50),
-    role                VARCHAR(50) CHECK(role IN ('admin', 'grad_sec', 'cac', 'fac_adv', 'reviewer', 'instructor', 'grad_stu', 'alumni', 'applicant', 'user')) DEFAULT 'user'
+    role                VARCHAR(50) CHECK(role IN ('admin', 'grad_sec', 'cac', 'fac_adv', 'reviewer', 'instructor', 'grad_stu', 'alumni', 'applicant', 'user', 'registrar')) DEFAULT 'user'
 );
 """
 cursor.execute(query)
@@ -479,7 +496,21 @@ VALUES
 """
 cursor.execute(query)
 
+query = """
+INSERT INTO user 
+(user_id, email, username, password, first_name, last_name, dob, address, role)
+VALUES
+(15, 'adv@gwu.edu', 'advuser', 'pass', 'Michael', 'Kim', '2000-01-01', '123 Admin St., City, State 00000', 'fac_adv')
+"""
+cursor.execute(query)
 
+query = """
+INSERT INTO user 
+(user_id, email, username, password, first_name, last_name, dob, address, role)
+VALUES
+(16, 'reg@gwu.edu', 'reguser', 'pass', 'Daniel', 'White', '2000-01-01', '123 Admin St., City, State 00000', 'registrar')
+"""
+cursor.execute(query)
 
 #END OF TEST ACCOUNTS FOR EACH ROLE#
 
@@ -795,7 +826,7 @@ query = """
 INSERT INTO application 
 (applicationid, user_id, status, decision, timestamp, firstname, lastname, address, ssn, phonenumber, degreessought, areas_interest, priordegrees, uid, semester, year, transcript_submission, transcript_submission_received)
 VALUES
-(1, 9, 'application complete and under review', 'undecided', 2024-04-29, 'fapplicant', 'lapplicant', '123 Admin St., City, State 00000', '111-11-1111', '224-221-1575', 'MS', 'Computer Science', 'BS', '00000002', 'Fall', '2025', 'mail', 'received')
+(1, 9, 'application complete and under review', 'undecided', '2024-04-29', 'fapplicant', 'lapplicant', '123 Admin St., City, State 00000', '111-99-1111', '224-221-1575', 'MS', 'Computer Science', 'BS', '00000002', 'Fall', '2025', 'mail', 'received')
 """
 cursor.execute(query)
 
@@ -832,6 +863,257 @@ INSERT INTO PhD_required_courses VALUES
 cursor.execute(query)
 
 #END OF INSERTION FOR GRADUATION REQUIREMENTS#
+
+#INSERT FOR ALUMNI FOR TEST USER#
+query = """
+INSERT INTO alumni (university_id, user_id, year_of_graduation, program, major, gpa) VALUES
+('99999998', 8, 2024, 'MS', 'Computer Science', '4.00');
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO course_taken (university_id, dept, course_num, course_title, credits, semester_taken, year, grade, crn) VALUES
+('99999998', 'CSCI', 6212, 'Algorithms', 3, 'Fall', 2023, 'A', '31939621211'),
+('99999998', 'CSCI', 6241, 'Database 1', 3, 'Fall', 2023, 'A', '31939621211'),
+('99999998', 'CSCI', 6220, 'Machine Learning', 3, 'Fall', 2023, 'A', '31939621211');
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO forms (form_id, submitted_university_id, approved) VALUES
+(1, '99999998', 1);
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO forms_classes (form_id, university_id, dept, course_num, credits) VALUES
+(1, '99999998', 'CSCI', 6212, 3),
+(1, '99999998', 'CSCI', 6241, 3),
+(1, '99999998', 'CSCI', 6220, 3);
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO graduation_application (form_id, submitted_university_id, approved) VALUES
+(1, '99999998', 1);
+"""
+cursor.execute(query)
+
+#END OF INSERTION FOR ALUMNI#
+
+
+#DEMO DAY#
+
+
+# REGS #
+query = """
+INSERT INTO user VALUES 
+(17, 'bholiday@gwu.edu','billie123', 'pass', 'Billie', 'Holiday', '2000-01-01', '123 House','grad_stu'),
+(18, 'dkrall@gwu.edu','diana123','pass','Diana', 'Krall', '2000-01-01', '123 Building', 'grad_stu'),
+(19, 'secretary@gwu.edu','regsec123','pass','REGSEC', 'rg', '2000-01-01', '256 Road', 'grad_sec'),
+(20, 'narahari@gwu.edu','Narahari123','pass','Bhagirath', 'Narahari', '1999-01-01', 'SEH 5800', 'instructor'),
+(21, 'hchoi@gwu.edu','Choi123','pass','Hyeong-Ah', 'Choi', '1999-01-01', 'SEH 5850', 'instructor');
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO student 
+(uid, user_id, advisor_id, program, major, gpa, cleared)
+VALUES
+('88888888', 17, 3, 'MS', 'Computer Science', '0.0', 0),
+('99999999', 18, 3, 'MS', 'Computer Science', '0.0', 0);
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO course_taken (university_id, dept, course_num, course_title, credits, semester_taken, year, grade, crn) VALUES
+('88888888', 'CSCI', 6461, 'Computer Architecture', 3, 'Fall', 2023, 'IP', '31939621211'),
+('88888888', 'CSCI', 6212, 'Algorithms', 3, 'Fall', 2023, 'IP', '31939646112');
+"""
+cursor.execute(query)
+
+# APPS #
+
+
+
+query = """
+INSERT INTO user VALUES 
+(29, 'starr@gwu.edu','starr111', 'pass', 'RINGO', 'StarrAPPS', '2000-01-01', '123 House','applicant'),
+(30, 'john@gwu.edu','john12132','pass','John', 'Lennon', '1999-01-01', 'SEH 5850', 'applicant'),
+(31, 'APPSnarahrai@gwu.edu','nara123','pass','NarahariReviewer', 'Narahari', '1999-01-01', 'SEH 5850', 'reviewer');
+"""
+cursor.execute(query)
+
+#STARR APP#
+
+query = """
+INSERT INTO transcript 
+(transcriptid, user_id, transcriptstatus)
+VALUES
+(2, 29, 'not received')
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO recommendationletter 
+(letterid, user_id, rec_name_one, rec_email_one, rec_letter_one, status_one, code, all_received)
+VALUES
+(2, 29, 'John John', 'wizgm8@gmail.com', 'very good student', 'received', '2024-04-29 17:25:09.570334', 'received')
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO priordegrees 
+(applicationid, user_id, degree_type, year, gpa, school, major)
+VALUES
+(2, 29, 'BS', '2004', '3.00', 'George Washington University', 'Computer Science')
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO application 
+(applicationid, user_id, status, decision, timestamp, firstname, lastname, address, ssn, phonenumber, degreessought, areas_interest, priordegrees, uid, semester, year, transcript_submission, transcript_submission_received)
+VALUES
+(2, 29, 'application incomplete', 'undecided', '2024-04-29', 'RINGO', 'StarrAPPS', '123 House', '222-11-1111', '224-221-1125', 'MS', 'Computer Science', 'BS', '66666667', 'Fall', '2025', 'mail', 'not received')
+"""
+cursor.execute(query)
+
+
+#END OF STARR#
+
+#JOHN APP#
+
+query = """
+INSERT INTO transcript 
+(transcriptid, user_id, transcriptstatus)
+VALUES
+(3, 30, 'received')
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO recommendationletter 
+(letterid, user_id, rec_name_one, rec_email_one, rec_letter_one, status_one, code, all_received)
+VALUES
+(3, 30, 'Peter Piper', 'wizgm8@gmail.com', 'very awesome student', 'received', '2024-04-29 17:25:09.570334', 'received')
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO priordegrees 
+(applicationid, user_id, degree_type, year, gpa, school, major)
+VALUES
+(3, 30, 'BS', '2004', '4.00', 'George Washington University', 'Computer Science')
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO application 
+(applicationid, user_id, status, decision, timestamp, firstname, lastname, address, ssn, phonenumber, degreessought, areas_interest, priordegrees, uid, semester, year, transcript_submission, transcript_submission_received)
+VALUES
+(3, 30, 'application complete and under review', 'undecided', '2024-04-29', 'John', 'Lennon', '123 House', '111-11-1111', '224-251-1575', 'MS', 'Computer Science', 'BS', '12312312', 'Fall', '2025', 'mail', 'received')
+"""
+cursor.execute(query)
+
+
+#END OF JOHN#
+
+# ADS #
+
+#McCartney, Paul#
+query = """
+INSERT INTO user VALUES 
+(22, 'paul@gwu.edu','paul123', 'pass', 'Paul', 'McCartney', '2000-01-01', 123 House,'grad_stu'),
+(23, 'george@gwu.edu','George123','pass','George', 'Harrison', '2000-01-01', 123 Building, 'grad_stu'),
+(24, 'ringo@gwu.edu','Ringo123','pass','Ringo', 'Starr', '2000-01-01', '256 Road', 'grad_stu'),
+(25, 'eric@gwu.edu','Clapton123','pass','Clapton', 'Eric', '1999-01-01', 'SEH 5800', 'alumni'),
+(26, 'ADSGS@gwu.edu','ADSGS123','pass','Bobby', 'ADSBOBBY', '1999-01-01', 'SEH 5850', 'grad_sec'),
+(27, 'narahari@gwu.edu','Narahari123','pass','Bhagirath', 'Narahari', '1999-01-01', 'SEH 5800', 'fac_adv'),
+(28, 'parmer@gwu.edu','Parmer123','pass','Parmer', 'Gabe', '1999-01-01', 'SEH 5850', 'fac_adv');
+"""
+
+query = """
+INSERT INTO student 
+(uid, user_id, advisor_id, program, major, gpa, cleared)
+VALUES
+('55555555', 22, 27, 'MS', 'Computer Science', '3.5', 0),
+('66666666', 23, 28, 'MS', 'Computer Science', '2.9', 0),
+('98765432', 24, 28, 'PhD', 'Computer Science', '4.0', 0);
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO course_taken (university_id, dept, course_num, course_title, credits, semester_taken, year, grade, crn)
+VALUES 
+('55555555', 'CSCI', 6221, 'SW Paradigms', 3, 'Fall', 2023,'A', 31939622112),
+('55555555', 'CSCI', 6212, 'Algorithms', 3, 'Fall',2023, 'A', 31939621212),
+('55555555', 'CSCI', 6461, 'Computer Architecture', 3, 'Fall', 2023,'A', 31939646112),
+('55555555', 'CSCI', 6232, 'Networks 1', 3, 'Fall',2023, 'A', 31939623212),
+('55555555', 'CSCI', 6233, 'Networks 2', 3, 'Fall',2023, 'A', 31939623312),
+('55555555', 'CSCI', 6241, 'Database 1', 3, 'Fall',2023, 'B', 31939624112),
+('55555555', 'CSCI', 6246, 'Compilers', 3, 'Fall',2023, 'B', 31939624612),
+('55555555', 'CSCI', 6262, 'Graphics 1', 3, 'Fall',2023, 'B', 31939626212),
+('55555555', 'CSCI', 6283, 'Security 1', 3, 'Fall',2023, 'B', 31939628312),
+('55555555', 'CSCI', 6242, 'Database 2', 3, 'Fall',2023, 'B', 31939624212);
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO course_taken (university_id, dept, course_num, course_title, credits, semester_taken, year, grade, crn)
+VALUES 
+('66666666', 'ECE', 6242, 'Information Theory', 3, 'Fall', 2023,'C', 535-64624212),
+('66666666', 'CSCI', 6221, 'SW Paradigms', 3, 'Fall',2023,'B', 31939622112),
+('66666666', 'CSCI', 6461, 'Computer Architecture', 3, 'Fall',2023, 'B', 31939646112),
+('66666666', 'CSCI', 6212, 'Algorithms', 3, 'Fall', 2023,'B', 31939621212),
+('66666666', 'CSCI', 6232, 'Networks 1', 3, 'Fall', 2023,'B', 31939623212),
+('66666666', 'CSCI', 6233, 'Networks 2', 3, 'Fall', 2023,'B', 31939623312),
+('66666666', 'CSCI', 6241, 'Database 1', 3, 'Fall', 2023,'B', 31939624112),
+('66666666', 'CSCI', 6242, 'Database 2', 3, 'Fall', 2023,'B', 31939624212),
+('66666666', 'CSCI', 6283, 'Security 1', 3, 'Fall', 2023,'B', 31939628312),
+('66666666', 'CSCI', 6284, 'Cryptography', 3, 'Fall' , 2023,'B', 31939628412);
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO course_taken (university_id, dept, course_num, course_title, credits, semester_taken, year, grade, crn)
+VALUES ('12345678', 'CSCI', 6221, 'SW Paradigms', 3, 'Fall',  2023,'A', 31939622112),
+('98765432', 'CSCI', 6461, 'Computer Architecture', 3, 'Fall',  2023,'A', 31939646112),
+('98765432', 'CSCI', 6212, 'Algorithms', 3, 'Fall',2023, 'A', 31939621212),
+('98765432', 'CSCI', 6220, 'Machine Learning', 3, 'Fall',  2023,'A', 31939622012),
+('98765432', 'CSCI', 6232, 'Networks 1', 3, 'Fall', 2023, 'A', 31939623212),
+('98765432', 'CSCI', 6233, 'Networks 2', 3, 'Fall', 2023, 'A', 31939623312),
+('98765432', 'CSCI', 6241, 'Database 1', 3, 'Fall',  2023,'A', 31939624112),
+('98765432', 'CSCI', 6242, 'Database 2', 3, 'Fall',  2023,'A', 31939624212),
+('98765432', 'CSCI', 6246, 'Compilers', 3, 'Fall',  2023,'A', 31939624612),
+('98765432', 'CSCI', 6260, 'Multimedia', 3, 'Fall',  2023,'A', 31939626012),
+('98765432', 'CSCI', 6251, 'Cloud Computing', 3, 'Fall',  2023,'A', 31939625112),
+('98765432', 'CSCI', 6254, 'SW Engineering', 3, 'Fall',  2023,'A', 31939625412);
+
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO course_taken (university_id, dept, course_num, course_title, credits, semester_taken, year, grade, crn)
+VALUES ('77777777', 'CSCI', 6221, 'SW Paradigms', 3, 'Fall', 2023,'B', 31939622112),
+('77777777', 'CSCI', 6461, 'Computer Architecture', 3, 'Fall', 2023,'B', 31939646112),
+('77777777', 'CSCI', 6212, 'Algorithms', 3, 'Fall', 2023,'B', 31939621212),
+('77777777', 'CSCI', 6232, 'Networks 1', 3, 'Fall', 2023,'B', 31939623212),
+('77777777', 'CSCI', 6233, 'Networks 2', 3, 'Fall',2023, 'B', 31939623312),
+('77777777', 'CSCI', 6241, 'Database 1', 3, 'Fall', 2023,'B', 31939624112),
+('77777777', 'CSCI', 6242, 'Database 2', 3, 'Fall', 2023,'B', 31939624212),
+('77777777', 'CSCI', 6283, 'Security 1', 3, 'Fall', 2023,'A', 31939628312),
+('77777777', 'CSCI', 6284, 'Cryptography', 3, 'Fall', 2023,'A', 31939628412),
+('77777777', 'CSCI', 6286, 'Network Security', 3, 'Fall', 2023,'A', 31939628612);
+
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO alumni (university_id, user_id, year_of_graduation, program, major, gpa)
+VALUES ('77777777', 14, 2014, 'MS', 'Computer Science', '3.3');
+"""
+cursor.execute(query)
+
 
 db.commit()
 cursor.close()

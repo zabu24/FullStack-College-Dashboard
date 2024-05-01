@@ -5,17 +5,41 @@ import os
 from flask import Flask, flash, request, redirect, url_for
 from werkzeug.utils import secure_filename
 import PyPDF2
+import re
 from datetime import datetime
 from functions import (
     check_login,
+    application_stats,
+    get_all_reviews,
+    set_advisor,
+    get_alumni_info,
+    add_course,
+    admin_adduser,
     check_form_one,
     get_all_students_by_instructor,
+    get_all_courses,
+    filter_application_semester,
+    filter_application_year,
+    filter_application_program,
+    remove_course_crn,
+    filter_students_semester,
+    filter_students_year,
+    filter_students_program,
+    get_all_reviews_by_user_id,
     get_required_courses,
+    get_student_information_by_uid,
+    filter_students_cleared_graduate,
+    get_all_students,
+    get_all_advisors,
     get_requirements,
     username_exists,
     get_students_in_class,
     get_assigned_classes,
     get_student_by_instructor,
+    get_full_application_by_lname,
+    get_student_information_by_lname,
+    get_full_application_by_uid,
+    get_all_full_applications,
     update_grade,
     get_thesis,
     get_applicants,
@@ -27,6 +51,7 @@ from functions import (
     get_course_schedule,
     phd_registration_check,
     overlap_check,
+    reset_application,
     get_class,
     get_form_one,
     admit,
@@ -76,7 +101,9 @@ from functions import (
     get_rec_status,
     get_app_id,
     get_review_status,
+    get_instructors,
     get_transcript_info,
+    approve_graduation,
     get_history,
     get_uid,
     get_user_role,
@@ -181,7 +208,7 @@ def roleportal():
 
     if userrole == "cac":
 
-        return redirect(url_for("reviewhome"))
+        return redirect(url_for("cachome"))
 
     if userrole == "grad_sec":
 
@@ -198,6 +225,8 @@ def roleportal():
         return redirect(url_for("alumni_dashboard"))
     if userrole == "fac_adv":
         return redirect(url_for("advisor_dashboard"))
+    if userrole == 'registrar':
+        return redirect(url_for("reghome"))
 
 
 # Allows prospective users to create an account in the system
@@ -497,14 +526,22 @@ def advisor_dashboard():
 
 @app.route("/alumni_dashboard", methods=['GET','POST'])
 def alumni_dashboard():
+    user_id = session['user_id']
+    uid = get_university_id(user_id, connect_db())['university_id']
+    user_info = get_user_info(user_id, connect_db())
+    alumni_info = get_alumni_info(uid, connect_db())
 
-    if session['role'] == "alumni":
+    courses_taken = get_courses_taken(uid, connect_db())
+    form_one = get_form_one(uid, connect_db())
+    forms_classes = get_form_classes(uid, connect_db())
+    thesis = get_thesis(uid, connect_db())
+    
 
-        user_info = get_user_info(session['user_id'], connect_db())
 
-        return render_template("alumni_dashboard.html", user_info = user_info)
 
-    return render_template("alumni_dashboard.html", user_info = user_info)
+
+    return render_template("alumni_dashboard.html", user_info = user_info, alumni_info = alumni_info,courses_taken=courses_taken,form_one=form_one,forms_classes=forms_classes,thesis=thesis)
+
 
 @app.route("/profile", methods=['GET','POST'])
 def profile():
@@ -667,17 +704,20 @@ def application():
                         transcript_submission
                     )
                     if transcript_submission == 'online':
+                        static_folder = os.path.join(os.getcwd(), 'static')
+                        filepath = os.path.join(static_folder, 'transcript')
                         filename = request.files
                         file = request.files['usertranscript']
                         if file and allowed_file(file.filename):
                             original_filename = secure_filename(file.filename)
                             filename, extension = os.path.splitext(original_filename)
                             filename_with_user_id = filename + str(user_id) + extension
-                            file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename_with_user_id))
+                            file.save(os.path.join(filepath, filename_with_user_id))
                             save_filename(user_id, filename_with_user_id, connect_db())
                             update_transcript_submission_received(user_id, connect_db())
                     elif transcript_submission == 'mail':
-                        update_transcript_submission_received(user_id, connect_db())       
+                        update_transcript_submission_received(user_id, connect_db())    
+                    reset_application(user_id, connect_db())   
                     return render_template(
                         "application.html",
                         user_data=get_app_data(user_id, connect_db()),
@@ -722,12 +762,15 @@ def application():
                         transcript_submission
                     )
                     if transcript_submission == 'online':
+                        static_folder = os.path.join(os.getcwd(), 'static')
+                        filepath = os.path.join(static_folder, 'transcript')
+                        filename = request.files
                         file = request.files['usertranscript']
                         if file and allowed_file(file.filename):
                             original_filename = secure_filename(file.filename)
                             filename, extension = os.path.splitext(original_filename)
                             filename_with_user_id = filename + str(user_id) + extension
-                            file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename_with_user_id))
+                            file.save(os.path.join(filepath, filename_with_user_id))
                             save_filename(user_id, filename_with_user_id, connect_db())
                             update_transcript_submission_received(user_id, connect_db())
                     elif transcript_submission == 'mail':
@@ -735,6 +778,7 @@ def application():
                 except Exception as e:
                     print("Something went wrong:", e)
                     flash(e, "Failed")
+                    reset_application(user_id, connect_db()) 
                     return render_template(
                         "application.html",
                         user_data=get_app_data(user_id, connect_db()),
@@ -775,12 +819,15 @@ def application():
                         transcript_submission
                     )
                     if transcript_submission == 'online':
+                        static_folder = os.path.join(os.getcwd(), 'static')
+                        filepath = os.path.join(static_folder, 'transcript')
+                        filename = request.files
                         file = request.files['usertranscript']
                         if file and allowed_file(file.filename):
                             original_filename = secure_filename(file.filename)
                             filename, extension = os.path.splitext(original_filename)
                             filename_with_user_id = filename + str(user_id) + extension
-                            file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename_with_user_id))
+                            file.save(os.path.join(filepath, filename_with_user_id))
                             save_filename(user_id, filename_with_user_id, connect_db())
                             update_transcript_submission_received(user_id, connect_db())
                     elif transcript_submission == 'mail':
@@ -788,6 +835,7 @@ def application():
                 except Exception as e:
                     print("Something went wrong:", e)
                     flash(e, "Failed")
+                    reset_application(user_id, connect_db()) 
                     return render_template(
                         "application.html",
                         user_data=get_app_data(user_id, connect_db()),
@@ -800,6 +848,7 @@ def application():
                         "Prior Degrees is empty!",
                         "Failed",
                     )
+                    reset_application(user_id, connect_db()) 
                     return render_template(
                         "application.html",
                         user_data=get_app_data(user_id, connect_db()),
@@ -813,6 +862,7 @@ def application():
                             "A Masters Cannot Be Completed Before a Bachelors!",
                             "Failed",
                         )
+                        reset_application(user_id, connect_db()) 
                         return render_template(
                             "application.html",
                             user_data=get_app_data(user_id, connect_db()),
@@ -833,6 +883,7 @@ def application():
                     ]
                 ):
                     flash("Please fill in all required fields!", "Failed")
+                    reset_application(user_id, connect_db()) 
                     return render_template(
                         "application.html",
                         user_data=get_app_data(user_id, connect_db()),
@@ -847,6 +898,7 @@ def application():
                         "Incorrect Name Format, Make sure first name and last name consist of only alphabetical letters.",
                         "Failed",
                     )
+                    reset_application(user_id, connect_db()) 
                     return render_template(
                         "application.html",
                         user_data=get_app_data(user_id, connect_db()),
@@ -876,6 +928,7 @@ def application():
                                 "Please fill in all required fields under Prior Degrees!",
                                 "Failed",
                             )
+                            reset_application(user_id, connect_db()) 
                             return render_template(
                                 "application.html",
                                 user_data=get_app_data(user_id, connect_db()),
@@ -905,6 +958,7 @@ def application():
                             "Please fill in all required fields! (GRE Scores are required for PHD applicants)",
                             "Failed",
                         )
+                        reset_application(user_id, connect_db()) 
                         return render_template(
                             "application.html",
                             user_data=get_app_data(user_id, connect_db()),
@@ -918,6 +972,7 @@ def application():
                             "Please fill in all required fields! (Masters and Bachelors degrees are required for PHD applicants)",
                             "Failed",
                         )
+                        reset_application(user_id, connect_db()) 
                         return render_template(
                             "application.html",
                             user_data=get_app_data(user_id, connect_db()),
@@ -929,6 +984,7 @@ def application():
                         int(grequantitative) < 1 or int(grequantitative) > 170
                     ):
                         flash("Invalid GRE Score", "Failed")
+                        reset_application(user_id, connect_db()) 
                         return render_template(
                             "application.html",
                             user_data=get_app_data(user_id, connect_db()),
@@ -941,6 +997,7 @@ def application():
                 # Degrees Sought Options Checks
                 if degreessought is None:
                     flash("You have to pursue a degree!", "Failed")
+                    reset_application(user_id, connect_db()) 
                     return render_template(
                         "application.html",
                         user_data=get_app_data(user_id, connect_db()),
@@ -951,6 +1008,7 @@ def application():
                 # Prior Degree Check
                 if len(BS) == 0:
                     flash("You must have a Prior Degree!", "Failed")
+                    reset_application(user_id, connect_db()) 
                     return render_template(
                         "application.html",
                         user_data=get_app_data(user_id, connect_db()),
@@ -964,6 +1022,7 @@ def application():
                     priordegrees = degree_info(1, request.form)
                 else:
                     flash("You must have a prior degree!", "Failed")
+                    reset_application(user_id, connect_db()) 
                     return render_template(
                         "application.html",
                         user_data=get_app_data(user_id, connect_db()),
@@ -985,6 +1044,7 @@ def application():
                     pass
                 else:
                     flash("Invalid SSN", "Failed")
+                    reset_application(user_id, connect_db()) 
                     return render_template(
                         "application.html",
                         user_data=get_app_data(user_id, connect_db()),
@@ -1004,6 +1064,7 @@ def application():
                     pass
                 else:
                     flash("Invalid Phone Number", "Failed")
+                    reset_application(user_id, connect_db()) 
                     return render_template(
                         "application.html",
                         user_data=get_app_data(user_id, connect_db()),
@@ -1015,6 +1076,7 @@ def application():
                         pass
                     else:
                         flash("Please fill out the other GRE Score!", "Failed")
+                        reset_application(user_id, connect_db()) 
                         return render_template(
                             "application.html",
                             user_data=get_app_data(user_id, connect_db()),
@@ -1027,6 +1089,7 @@ def application():
                         pass
                     else:
                         flash("Please fill out the other GRE Score!", "Failed")
+                        reset_application(user_id, connect_db()) 
                         return render_template(
                             "application.html",
                             user_data=get_app_data(user_id, connect_db()),
@@ -1037,6 +1100,7 @@ def application():
                 if grequantitative:
                     if len(grequantitative) > 3 or grequantitative.isalpha():
                         flash("Invalid GRE Score", "Failed")
+                        reset_application(user_id, connect_db()) 
                         return render_template(
                             "application.html",
                             user_data=get_app_data(user_id, connect_db()),
@@ -1045,6 +1109,7 @@ def application():
                         )
                     if int(grequantitative) < 1 or int(grequantitative) > 170:
                         flash("Invalid GRE Score", "Failed")
+                        reset_application(user_id, connect_db()) 
                         return render_template(
                             "application.html",
                             user_data=get_app_data(user_id, connect_db()),
@@ -1054,6 +1119,7 @@ def application():
                 if greverbal:
                     if len(greverbal) > 3 or greverbal.isalpha():
                         flash("Invalid GRE Score", "Failed")
+                        reset_application(user_id, connect_db()) 
                         return render_template(
                             "application.html",
                             user_data=get_app_data(user_id, connect_db()),
@@ -1062,6 +1128,7 @@ def application():
                         )
                     if int(greverbal) < 1 or int(greverbal) > 170:
                         flash("Invalid GRE Score", "Failed")
+                        reset_application(user_id, connect_db()) 
                         return render_template(
                             "application.html",
                             user_data=get_app_data(user_id, connect_db()),
@@ -1076,6 +1143,7 @@ def application():
                         pass
                     else:
                         flash("Invalid GRE Advanced Score", "Failed")
+                        reset_application(user_id, connect_db()) 
                         return render_template(
                             "application.html",
                             user_data=get_app_data(user_id, connect_db()),
@@ -1084,6 +1152,7 @@ def application():
                         )
                     if int(greadvancedscore) < 1 or int(greadvancedscore) > 120:
                         flash("Invalid GRE Advanced Score", "Failed")
+                        reset_application(user_id, connect_db()) 
                         return render_template(
                             "application.html",
                             user_data=get_app_data(user_id, connect_db()),
@@ -1093,6 +1162,7 @@ def application():
 
                     if greadvancedsubject == "":
                         flash("GRE Score must have a subject!", "Failed")
+                        reset_application(user_id, connect_db()) 
                         return render_template(
                             "application.html",
                             user_data=get_app_data(user_id, connect_db()),
@@ -1103,6 +1173,7 @@ def application():
                 if grequantitative and greverbal:
                     if greyearofexam == "":
                         flash("GRE Score's must have a year!", "Failed")
+                        reset_application(user_id, connect_db()) 
                         return render_template(
                             "application.html",
                             user_data=get_app_data(user_id, connect_db()),
@@ -1118,6 +1189,7 @@ def application():
                             pass
                         else:
                             flash("Invalid GRE Year", "Failed")
+                            reset_application(user_id, connect_db()) 
                             return render_template(
                                 "application.html",
                                 user_data=get_app_data(user_id, connect_db()),
@@ -1136,6 +1208,7 @@ def application():
                                 pass
                             else:
                                 flash("Invalid Prior Degree Year", "Failed")
+                                reset_application(user_id, connect_db()) 
                                 return render_template(
                                     "application.html",
                                     user_data=get_app_data(user_id, connect_db()),
@@ -1156,6 +1229,7 @@ def application():
                                 pass
                             else:
                                 flash("Invalid Prior Degree GPA", "Failed")
+                                reset_application(user_id, connect_db()) 
                                 return render_template(
                                     "application.html",
                                     user_data=get_app_data(user_id, connect_db()),
@@ -1164,6 +1238,7 @@ def application():
                                 )
                 if not all([rec_name_one, rec_email_one]):
                     flash("You must have a recommender", "Failed")
+                    reset_application(user_id, connect_db()) 
                     return render_template(
                         "application.html",
                         user_data=get_app_data(user_id, connect_db()),
@@ -1360,48 +1435,114 @@ def reviewhome():
 
     user_id = session["user_id"]
 
-    if session['role'] == 'cac':
-        applications = get_cac_apps(user_id, connect_db())
-        reviewed = has_reviewed(user_id, connect_db())
-
-    else:
-        applications = get_pending_review_apps(user_id, connect_db())
-        reviewed = has_reviewed(user_id, connect_db())
+    applications = get_pending_review_apps(user_id, connect_db())
+    reviewed = has_reviewed(user_id, connect_db())
         
 
     return render_template("reviewhome.html", applications = applications, reviewed = reviewed)
+@app.route("/view_reviews", methods=["GET", "POST"])
+def view_reviews():
+    all_reviews = get_all_reviews(connect_db())
+
+    search_query = request.args.get('search')
+    if search_query:
+        all_reviews = get_all_reviews_by_user_id(search_query, connect_db())
+        query = True
 
 
+        
+
+    return render_template("view_reviews.html", all_reviews = all_reviews, query = True)
+@app.route("/cachome", methods=["GET", "POST"])
+def cachome():
+    """List of Applications that are ready to review"""
+
+    user_id = session["user_id"]
+
+    applications = get_pending_review_apps(user_id, connect_db())
+    
+        
+
+    return render_template("cachome.html", applications = applications)
 # Where an admin is able to view, select for edit, or delete any user within the system
 @app.route("/adminhome", methods=["GET", "POST"])
 def adminhome():
     """Displays all current users in the database, along with the options
     to edit, or delete any user except for the admin account currently viewing the page
     """
+    message = None
+    user_data=get_users(connect_db())
 
-    if session["role"] == "admin":
+    if request.method == "POST":
 
-        if request.method == "POST":
+        if request.form.get('Delete'):
+            user_id = request.form.get("Delete")
+            role = get_user_role(user_id, connect_db())
 
-            if "Delete" in request.form:
+            if int(user_id) != session["user_id"]:
 
-                user_id = request.form.get("Delete")
-                role = get_user_role(user_id, connect_db())
+                delete_user(user_id, role, connect_db())
+                message = "User Successfully Removed!"
+            else:
+                message= "You cannot remove your own account!"
 
-                if int(user_id) != session["user_id"]:
+            return render_template(
+                "adminhome.html", user_data=user_data, message = message
+            )
 
-                    delete_user(user_id, role, connect_db())
-                    flash("User Successfully Removed!", "Success")
-                else:
-                    flash("You cannot remove your own account!", "Failed")
+    return render_template("adminhome.html", user_data=user_data, message = message)
 
-                return render_template(
-                    "adminhome.html", user_data=get_users(connect_db())
-                )
 
-        return render_template("adminhome.html", user_data=get_users(connect_db()))
+@app.route("/admin_assign_advisor", methods=["GET", "POST"])
+def admin_assign_advisor():
+    message = None
+    students = get_all_students(connect_db())
+    advisors = get_all_advisors(connect_db())
 
-    return render_template("adminhome.html", user_data=get_users(connect_db()))
+
+    if request.method == "POST":
+        user_id = request.form.get("user_id")
+        new_advisor_id = request.form.get("new_advisor")
+        if new_advisor_id:
+            set_advisor(new_advisor_id, user_id, connect_db())
+
+    search_query = request.args.get('search')
+    if search_query:
+        digit_pattern = r'^\d{8}$'
+        name_pattern = r'^[A-Za-z]+$'
+        if re.match(digit_pattern, search_query):
+            students = get_student_information_by_uid(search_query, connect_db())
+        elif re.match(name_pattern, search_query):
+            students = get_student_information_by_lname(search_query, connect_db())
+        else:
+            message = "Invalid search input. Please enter an 8-digit UID or a last name."
+
+
+    return render_template(
+        "admin_assign_advisor.html", students = students, advisors = advisors, message =message
+    )
+
+
+
+# allows for a new user to be add to the database given the necessary info
+@app.route("/adduser", methods=["GET", "POST"])
+def adduser():
+    """Add a new user to the database (from sysadmin)"""
+
+    if request.method == 'POST':
+        email = request.form.get('email')
+        username = request.form.get('username')
+        password = request.form.get('password')
+        fname = request.form.get('fname')
+        lname = request.form.get('lname')
+        address = request.form.get('address')
+        dob = request.form.get('dob')
+        role = request.form.get('roles')
+        admin_adduser(email, username, password, fname, lname, address, dob, role, connect_db())
+
+
+    return render_template("adduser.html")
+
 
 
 # Where an Admin is able to edit the roles of specific users
@@ -1768,29 +1909,178 @@ def reviewform(user_id):
         degree_info=get_prior_degree_info(user_id, connect_db()),
     )
 
+@app.route("/reghome", methods=["GET", "POST"])
+def reghome():
 
+    courses = get_all_courses(connect_db())
+    instructors = get_instructors(connect_db())
+    if request.method == 'POST':
+        if request.form.get('remove_course'):
+            print("REMOVE")
+            crn = request.form.get('remove_course')
+            remove_course_crn(crn, connect_db())
+        if request.form.get('add_course'):
+            course = request.form.get('course')
+            num = course.split("_")[1]
+            dept = course.split("_")[0]
+
+            day = request.form.get('day')
+
+            time = request.form.get('time')
+            start = time.split("_")[0]
+            end = time.split("_")[1]
+
+            instructor = request.form.get('instructor')
+            semester = request.form.get('semester')
+            year = request.form.get('year')
+            add_course(dept, num, day, start, end, instructor, semester, year, connect_db())
+
+    return render_template(
+        "reghome.html", courses = courses, instructors=instructors
+    )
 # Graduate Secreatary and Chair, This is the default page for Graduate Seecretaries which allows for the final decisions to be amde
 @app.route("/gschome", methods=["GET", "POST"])
 def gschome():
     """Sets the final decisions for review forms"""
-
     
-
-    if request.method == "POST":
-        new_transcript = request.form.get("new_transcript_status")
-        new_decision = request.form.get("new_decision_status")
-        app_id = request.form.get("application_id")
-        user_id = request.form.get("user_id")
-
-        if new_transcript:
-            set_transcript_status(new_transcript, user_id, connect_db())
-
-        elif new_decision:
-
-            set_final_decision(new_decision, app_id, connect_db())
 
     return render_template(
         "gschome.html", review_info=get_pending_review_form(connect_db())
+    )
+@app.route("/assign_advisor", methods=["GET", "POST"])
+def assign_advisor():
+    message = None
+    students = get_all_students(connect_db())
+    advisors = get_all_advisors(connect_db())
+
+
+    if request.method == "POST":
+        user_id = request.form.get("user_id")
+        new_advisor_id = request.form.get("new_advisor")
+        if new_advisor_id:
+            set_advisor(new_advisor_id, user_id, connect_db())
+
+    search_query = request.args.get('search')
+    if search_query:
+        digit_pattern = r'^\d{8}$'
+        name_pattern = r'^[A-Za-z]+$'
+        if re.match(digit_pattern, search_query):
+            students = get_student_information_by_uid(search_query, connect_db())
+        elif re.match(name_pattern, search_query):
+            students = get_student_information_by_lname(search_query, connect_db())
+        else:
+            message = "Invalid search input. Please enter an 8-digit UID or a last name."
+
+
+    return render_template(
+        "assign_advisor.html", students = students, advisors = advisors, message =message
+    )
+@app.route("/students", methods=["GET", "POST"])
+def students():
+    message = None
+    students = get_all_students(connect_db())
+
+    search_query = request.args.get('search')
+    if search_query:
+        digit_pattern = r'^\d{8}$'
+        name_pattern = r'^[A-Za-z]+$'
+        if re.match(digit_pattern, search_query):
+            students = get_student_information_by_uid(search_query, connect_db())
+        elif re.match(name_pattern, search_query):
+            students = get_student_information_by_lname(search_query, connect_db())
+        else:
+            message = "Invalid search input. Please enter an 8-digit UID or a last name."
+
+    if request.form.get('filter_input'):
+            filter = request.form.get('filter')
+            if filter == 'semester':
+                semester = request.form.get('semester')
+                students = filter_students_semester(semester, connect_db())
+            if filter == 'year':
+                year = request.form.get('year')
+                students = filter_students_year(year, connect_db())
+            if filter == 'program':
+                program = request.form.get('program')
+                students = filter_students_program(program, connect_db())
+            if filter == 'cleared_to_graduate':
+                students = filter_students_cleared_graduate(connect_db())
+    return render_template(
+        "students.html", students = students
+    )
+@app.route("/student/<user_id>", methods=["GET", "POST"])
+def student(user_id):
+    message = None
+    uid = get_university_id(user_id, connect_db())['uid']
+    student = get_student_information_by_uid(uid, connect_db())
+    courses_taken = get_courses_taken(uid, connect_db())
+    form_one = get_form_one(uid, connect_db())
+    forms_classes = get_form_classes(uid, connect_db())
+    thesis = get_thesis(uid, connect_db())
+    graduation_application = get_graduation_application(uid, connect_db())
+
+    if request.method == 'POST':
+        if request.form.get('student_uid'):
+            student_uid = request.form.get('student_uid')
+            new_grade = request.form.get('new_grade')
+            crn = request.form.get('course_crn')
+            update_grade(student_uid, new_grade, crn, connect_db())
+            return render_template("student.html", message=message,student=student,courses_taken=courses_taken,form_one=form_one,forms_classes=forms_classes,thesis=thesis,graduation_application=graduation_application)
+        if request.form.get('approve'):
+            uid = request.form.get('approve_uid')
+            approve_form_one(uid, connect_db())
+        if request.form.get('clear_graduation'):
+            uid = request.form.get('graduation_uid')
+            if not graduation_application:
+                message = "Student has not submitted a graduation application!"
+                return render_template("student.html", message=message,student=student,courses_taken=courses_taken,form_one=form_one,forms_classes=forms_classes,thesis=thesis,graduation_application=graduation_application)
+            approve_graduation(uid, connect_db())
+        
+
+    return render_template(
+        "student.html", message=message,student=student,courses_taken=courses_taken,form_one=form_one,forms_classes=forms_classes,thesis=thesis,graduation_application=graduation_application
+    )
+# For Chair and Graduate Secretaries, they are able to update the system on the status of an applications transcript
+@app.route("/applications", methods=["GET", "POST"])
+def applications():
+
+    message = None
+    all_application=get_all_full_applications(connect_db())
+    if request.method == "POST":
+
+        if request.form.get('filter_input'):
+            filter = request.form.get('filter')
+            if filter == 'semester':
+                semester = request.form.get('semester')
+                all_application = filter_application_semester(semester, connect_db())
+            if filter == 'year':
+                year = request.form.get('year')
+                all_application = filter_application_year(year, connect_db())
+            if filter == 'program':
+                program = request.form.get('program')
+                all_application = filter_application_program(program, connect_db())
+        if request.form.get('confirm'):
+            user_id = request.form.get("user_id")
+            new_transcript = request.form.get("new_transcript_status_" + user_id)
+            if new_transcript:
+                status = new_transcript.split("Update to ")[1].lower()
+                set_transcript_status(status, user_id, connect_db())
+    
+    search_query = request.args.get('search')
+    if search_query:
+        digit_pattern = r'^\d{8}$'
+        name_pattern = r'^[A-Za-z]+$'
+        if re.match(digit_pattern, search_query):
+            all_application = get_full_application_by_uid(search_query, connect_db())
+        elif re.match(name_pattern, search_query):
+            all_application = get_full_application_by_lname(search_query, connect_db())
+        else:
+            message = "Invalid search input. Please enter an 8-digit UID or a last name."
+    
+
+
+    stats = application_stats(all_application)
+    return render_template(
+        "applications.html", all_application = all_application, message = message, stats = stats
     )
 
 
@@ -1908,60 +2198,7 @@ def voiceassistant():
 
 
 
-# allows for a new user to be add to the database given the necessary info
-@app.route("/adduser", methods=["GET", "POST"])
-def adduser():
-    """Add a new user to the database (from sysadmin)"""
 
-    if request.method == "POST":
-        email = request.form.get("email")
-        username = request.form.get("username")
-        password = request.form.get("password")
-        role = request.form.get("roles")
-        check_return = request.form.get("Return")
-
-        # Check if the "Return" button is clicked
-        if check_return:
-            return redirect(url_for("adminhome"))  # Redirect to the desired page if "Return" is clicked
-
-        # Fetch the date of birth string and validate it
-        dob_str = request.form.get("dob")
-        if not dob_str:
-            flash("Please provide a date of birth", "Failed")
-            return render_template("adduser.html")
-
-        try:
-            # Convert dob_str to datetime object
-            dob = datetime.strptime(dob_str, '%Y-%m-%d')
-        except ValueError:
-            flash("Invalid date format. Please use YYYY-MM-DD", "Failed")
-            return render_template("adduser.html")
-
-        if not all([email, username, password, role]):
-            flash("Please fill in all fields", "Failed")
-            return render_template("adduser.html")
-        else:
-            try:
-                add_user(
-                    email=email,
-                    username=username,
-                    password=password,
-                    first_name="",
-                    last_name="",
-                    dob_str=dob_str,
-                    street_address="",
-                    city="",
-                    state="",
-                    postal_code="",
-                    db=connect_db(),
-                    role=role
-                )
-                flash("User Successfully Created", "Success")
-            except Exception as e:
-                print(e)  # Print the actual exception for debugging
-                flash("An error occurred: " + str(e), "Failed")
-
-    return render_template("adduser.html")
 # allows an admin to view completed review forms in the case a reviewer wants to redo a review form
 @app.route("/adminreview", methods=["GET", "POST"])
 def adminreview():
@@ -2006,24 +2243,6 @@ def adminreview():
         review_data = None
 
     return render_template("adminreview.html", review_data=review_data, review=None)
-
-
-# For Chair and Graduate Secretaries, they are able to update the system on the status of an applications transcript
-@app.route("/transcriptreview", methods=["GET", "POST"])
-def transcriptreview():
-    """Update the transcript status of a applicant"""
-
-    if request.method == "POST":
-        new_transcript = request.form.get("new_transcript_status")
-        user_id = request.form.get("user_id")
-
-        if new_transcript:
-
-            set_transcript_status(new_transcript, user_id, connect_db())
-
-    return render_template(
-        "transcriptreview.html", review_info=get_transcript_info(connect_db())
-    )
 @app.route("/search_applicant", methods=["GET", "POST"])
 def search_applicant(db, search_term):
     cursor = db.cursor()

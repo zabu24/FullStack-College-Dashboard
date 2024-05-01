@@ -36,6 +36,106 @@ def connect_db():
     ##pointer to mysql database
 
     return db
+def application_stats(apps) -> dict:
+    stats = {
+        'total_apps': 0,
+        'admitted_without_aid': 0,
+        'admitted_with_aid': 0,
+        'rejected':0,
+        'undecided':0,
+        'ms':0,
+        'phd':0
+    }
+
+    for app in apps:
+        stats['total_apps'] += 1
+        if app['decision'] == 'admit':
+            stats['admitted_without_aid'] += 1
+        if app['decision'] == 'admit with aid':
+             stats['admitted_with_aid'] += 1
+        if app['decision'] == 'reject':
+             stats['rejected'] += 1
+        if app['decision'] == 'undecided':
+             stats['undecided'] += 1
+        if app['degreessought'] == 'MS':
+            stats['ms'] += 1
+        if app['degreessought'] == 'PhD':
+            stats['phd'] += 1
+    return stats
+
+def remove_course_crn(crn: str, db: mysql.connector.MySQLConnection):
+
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("DELETE FROM schedule WHERE crn = %s", (crn,))
+
+    db.commit()
+
+    return
+
+
+def filter_students_cleared_graduate(db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM student JOIN user ON student.user_id = user.user_id WHERE student.cleared = 1")
+    
+    students = cursor.fetchall()
+
+    return students
+def filter_application_semester(filter: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT * FROM application LEFT JOIN transcript ON application.applicationid = transcript.transcriptid LEFT JOIN recommendationletter ON application.applicationid = recommendationletter.letterid WHERE application.semester = %s", (filter,)
+    )
+    filtered = cursor.fetchall()
+
+    return filtered
+
+def filter_application_year(filter: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT * FROM application LEFT JOIN transcript ON application.applicationid = transcript.transcriptid LEFT JOIN recommendationletter ON application.applicationid = recommendationletter.letterid WHERE application.year = %s", (filter,)
+    )
+    filtered = cursor.fetchall()
+
+    return filtered
+
+def filter_application_program(filter: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT * FROM application LEFT JOIN transcript ON application.applicationid = transcript.transcriptid LEFT JOIN recommendationletter ON application.applicationid = recommendationletter.letterid WHERE application.degreessought = %s", (filter,)
+    )
+    filtered = cursor.fetchall()
+
+    return filtered
+
+def filter_students_semester(filter: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT * FROM student JOIN application ON student.user_id = application.user_id WHERE application.semester = %s", (filter,)
+    )
+    filtered = cursor.fetchall()
+
+    return filtered
+
+def filter_students_year(filter: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT * FROM student JOIN application ON student.user_id = application.user_id WHERE application.year = %s", (filter,)
+    )
+    filtered = cursor.fetchall()
+
+    return filtered
+
+def filter_students_program(filter: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT * FROM student WHERE student.program = %s", (filter,)
+    )
+    filtered = cursor.fetchall()
+
+    return filtered
+
 def get_thesis(uid: str, db: mysql.connector.MySQLConnection) -> dict:
     cursor = db.cursor(dictionary=True)
 
@@ -66,12 +166,39 @@ def graduation_application_audit(student_information: dict, courses_taken, db: m
     audit = "Pass" 
     return audit
 
+def add_course(dept: str, num: str, day: str, start: str, end: str, instructor: str, semester: str, year: str, db: mysql.connector.MySQLConnection):
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("INSERT INTO schedule (course_dept, course_num, schedule_day, start_time, end_time, instructor_id, semester, year) VALUES (%s,  %s, %s,  %s, %s,  %s, %s,  %s)", (dept, num, day, start, end, instructor, semester, year))
+
+    db.commit()
+
+    return
 
 def get_graduation_application(uid: str, db: mysql.connector.MySQLConnection) -> dict:
     cursor = db.cursor(dictionary=True)
     cursor.execute("SELECT * FROM graduation_application WHERE graduation_application.submitted_university_id = %s ORDER BY form_id DESC LIMIT 1", (uid,))
     grad_app = cursor.fetchone()
     return grad_app
+
+def get_instructors(db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM user WHERE role = 'instructor'")
+
+    instructors = cursor.fetchall()
+
+    return instructors
+
+def get_all_courses(db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM course")
+
+    courses = cursor.fetchall()
+
+    return courses
+
 
 def course_reg_to_course(dept: str, num: str, db: mysql.connector.MySQLConnection) -> dict:
     cursor = db.cursor(dictionary=True)
@@ -669,7 +796,18 @@ def check_email(email: str, db: mysql.connector.connection.MySQLConnection) -> d
 
     return email
 
+def admin_adduser(email:str, username: str, password:str,fname:str,lname:str,address:str,dob:str,role:str,db:mysql.connector.MySQLConnection):
 
+    cursor = db.cursor(dictionary=True)
+    adduser = (
+        "INSERT INTO user (email, username, password, first_name, last_name, dob, address, role) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
+    )
+
+    adduservalues = (email, username, password, fname, lname, dob, address, role)
+
+    cursor.execute(adduser, adduservalues)
+
+    return
 def add_user(
     first_name: str,
     last_name: str,
@@ -718,12 +856,29 @@ def get_university_id(user_id: str, db: mysql.connector.connection.MySQLConnecti
     uid = cursor.fetchone()
 
     if not uid:
-        cursor.execute(f"SELECT uid FROM alumni WHERE student.user_id = '{user_id}'")
+        cursor.execute(f"SELECT university_id FROM alumni WHERE alumni.user_id = '{user_id}'")
 
         uid = cursor.fetchone()
 
     return uid
 
+def get_all_students(db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM student JOIN user ON student.user_id = user.user_id")
+
+    students = cursor.fetchall()
+
+    return students
+
+def get_all_advisors(db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM user WHERE role = 'fac_adv'")
+
+    advisors = cursor.fetchall()
+
+    return advisors
 
 def get_student_information(uid: str, db: mysql.connector.connection.MySQLConnection) -> dict:
     cursor = db.cursor(dictionary=True)
@@ -739,6 +894,54 @@ def get_student_information(uid: str, db: mysql.connector.connection.MySQLConnec
         return student_information
 
     return None
+
+def get_student_information_by_uid(uid: str, db: mysql.connector.connection.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    query = "SELECT * FROM student JOIN user ON student.user_id = user.user_id WHERE student.uid = %s"
+    parameters = (str(uid),)
+
+    cursor.execute(query, parameters)
+
+    student_information = cursor.fetchall()
+
+    if student_information:
+        return student_information
+
+    return None
+
+def get_student_information_by_lname(lname: str, db: mysql.connector.connection.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    query = "SELECT * FROM student JOIN user ON student.user_id = user.user_id WHERE user.last_name = %s"
+    parameters = (str(lname),)
+
+    cursor.execute(query, parameters)
+
+    student_information = cursor.fetchall()
+
+    if student_information:
+        return student_information
+
+    return None
+
+def set_advisor(advisor_id: str, user_id:str, db: mysql.connector.connection.MySQLConnection):
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("UPDATE student SET advisor_id = %s WHERE user_id = %s", (advisor_id, user_id))
+
+    db.commit()
+
+    return 
+
+def get_alumni_info(uid: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM alumni WHERE university_id = %s", (uid,))
+
+    alumni = cursor.fetchall()
+
+    return alumni
 
 def get_courses_taken(uid: str, db: mysql.connector.connection.MySQLConnection) -> dict:
     cursor = db.cursor(dictionary=True)
@@ -794,8 +997,19 @@ def approve_form_one(uid:str, db: mysql.connector.MySQLConnection) -> dict:
 
     cursor.execute('UPDATE student SET advising_hold = 1 WHERE uid = %s', (uid,))
 
-    return
+    db.commit()
 
+    return
+def approve_graduation(uid:str, db: mysql.connector.MySQLConnection):
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute('UPDATE graduation_application SET approved = 1 WHERE submitted_university_id = %s', (uid,))
+
+    cursor.execute("UPDATE student SET cleared = 1 WHERE uid = %s", (uid,))
+
+    db.commit()
+
+    return
 def get_applicants(db: mysql.connector.MySQLConnection) -> dict:
     cursor = db.cursor(dictionary=True)
 
@@ -893,6 +1107,25 @@ def get_prior_degree_info_appid(
     info = cursor.fetchall()
 
     return info
+
+
+def get_all_reviews(db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db. cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM reviewform")
+
+    reviews = cursor.fetchall()
+
+    return reviews
+
+def get_all_reviews_by_user_id(user_id: str, db:mysql.connector.MySQLConnection) -> dict:
+    cursor = db. cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM reviewform WHERE user_id = %s", (user_id,))
+
+    reviews = cursor.fetchall()
+
+    return reviews
 
 
 def get_pending_review_apps(
@@ -1171,6 +1404,23 @@ def save_app(
     cursor.close()
 
     return
+
+def reset_application(user_id: str, db: mysql.connector.MySQLConnection):
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("SET foreign_key_checks = 0")
+
+    cursor.execute("DELETE FROM application WHERE user_id = %s", (user_id,))
+    db.commit()
+    cursor.execute("DELETE FROM recommendationletter WHERE user_id = %s", (user_id,))
+    db.commit()
+    cursor.execute("DELETE FROM priordegrees WHERE user_id = %s", (user_id,))
+    db.commit()
+
+    cursor.execute("SET foreign_key_checks = 1")
+
+    return
+
 
 def save_filename(user_id: str, filename: str, db: mysql.connector.MySQLConnection):
     cursor = db.cursor(dictionary=True)
@@ -1477,13 +1727,22 @@ def delete_user(user_id: str, role: str, db: mysql.connector.connection.MySQLCon
     """Deletes a user from the database"""
 
     cursor = db.cursor()
-
+    uid = get_university_id(user_id, db)['uid']
     try:
         if role in ["reviewer", "chair"]:
             # Delete user from the been_reviewed table
             cursor.execute(f"DELETE FROM been_reviewed WHERE reviewerid = '{user_id}'")
             # Delete user from the reviewform table
             cursor.execute(f"DELETE FROM reviewform WHERE reviewerid = '{user_id}'")
+        elif role in ["alumni"]:
+            cursor.execute(f"DELETE FROM alumni WHERE user_id = '{user_id}'")
+        elif role in ["alumni", "grad_stu"]:
+            cursor.execute(f"DELETE FROM course_taken WHERE university_id = '{uid}'")
+            cursor.execute(f"DELETE FROM forms WHERE submitted_university_id = '{uid}'")
+            cursor.execute(f"DELETE FROM forms_classes WHERE university_id = '{uid}'")
+            cursor.execute(f"DELETE FROM graduation_application WHERE submitted_university_id = '{uid}'")
+            cursor.execute(f"DELETE FROM student WHERE user_id = '{user_id}'")
+            cursor.execute(f"DELETE FROM thesis WHERE submitted_university_id = '{uid}'")
         else:
             # Delete user from related tables
             cursor.execute(f"DELETE FROM schedule WHERE instructor_id = '{user_id}'")
@@ -1606,7 +1865,43 @@ def validate_transcript(
         return True
     else:
         return False
+    
+def get_all_full_applications(db: mysql.connector.connection.MySQLConnection
+) -> dict:
+    """Retreives all data associated with an application (application, transcript, recommendation, review form) as a dict"""
 
+    cursor = db.cursor(dictionary=True)
+    cursor.execute(
+        f"SELECT * FROM application LEFT JOIN transcript ON application.applicationid = transcript.transcriptid LEFT JOIN recommendationletter ON application.applicationid = recommendationletter.letterid"
+    )
+    info = cursor.fetchall()
+
+    return info
+def get_full_application_by_uid(
+    uid: str, db: mysql.connector.connection.MySQLConnection
+) -> dict:
+    """Retreives all data associated with an application (application, transcript, recommendation, review form) as a dict"""
+
+    cursor = db.cursor(dictionary=True)
+    cursor.execute(
+        f"SELECT * FROM application LEFT JOIN transcript ON application.applicationid = transcript.transcriptid LEFT JOIN recommendationletter ON application.applicationid = recommendationletter.letterid WHERE application.uid = '{uid}'"
+    )
+    info = cursor.fetchall()
+
+    return info
+
+def get_full_application_by_lname(
+    lname: str, db: mysql.connector.connection.MySQLConnection
+) -> dict:
+    """Retreives all data associated with an application (application, transcript, recommendation, review form) as a dict"""
+
+    cursor = db.cursor(dictionary=True)
+    cursor.execute(
+        f"SELECT * FROM application LEFT JOIN transcript ON application.applicationid = transcript.transcriptid LEFT JOIN recommendationletter ON application.applicationid = recommendationletter.letterid WHERE application.lastname = '{lname}'"
+    )
+    info = cursor.fetchall()
+
+    return info
 
 def get_review_info(
     app_id: str, db: mysql.connector.connection.MySQLConnection

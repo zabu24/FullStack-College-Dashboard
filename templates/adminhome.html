@@ -26,9 +26,12 @@
             </div>
         </div>
         <div class="nav-items">
+            <a class="logout" href="/students">Students <i class="fa fa-edit"></i></a>
             <a class="logout" href="/adminhome">Home <i class="fa fa-home"></i></a>
             <a class="logout" href="/adduser">Add User <i class="fa fa-plus"></i></a>
             <a class="logout" href="/adminreview">Access Reviews <i class="fa fa-envelope"></i></a>
+            <a class="logout" href="/admin_assign_advisor">Assign Advisors <i class="fa fa-plus" aria-hidden="true"></i></a>
+            <a class="logout" href="/profile">Profile <i class="fa fa-user-circle"></i></a>
             <a class="logout" href="/logout">Logout <i class="fa fa-sign-out"></i></a>
         </div>
     </nav>
@@ -103,7 +106,14 @@
         </div>
     </div>
     <script type="text/javascript" src="static/scriptapp.js"></script>
-
+    {% if message %}
+    <script>
+        function message(message){
+            alert(message)
+        }
+        message("{{message}}")
+    </script>   
+{% endif %}
 </body>
 
 </html>
