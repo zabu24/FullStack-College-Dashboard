@@ -1768,7 +1768,7 @@ def delete_user(user_id: str, role: str, db: mysql.connector.connection.MySQLCon
 
 
 def change_user_role(
-    user_id: str, role: str, db: mysql.connector.connection.MySQLConnection
+    user_id: str, role: str, db: mysql.connector.MySQLConnection
 ) -> str:
     """Changes the role of a user in the database"""
 
@@ -1889,6 +1889,28 @@ def get_full_application_by_uid(
     info = cursor.fetchall()
 
     return info
+
+def to_alumni(uid: str, db: mysql.connector.connection.MySQLConnection):
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM student WHERE uid = %s", (uid,))
+
+    student = cursor.fetchall()
+
+    current_year = datetime.now().year
+
+    cursor.execute("INSERT INTO alumni (university_id, user_id, year_of_graduation, program, major, gpa) VALUES (%s, %s, %s, %s, %s, %s)", (uid, student[0]['user_id'], current_year, student[0]['program'], student[0]['major'], student[0]['gpa']))
+
+
+    cursor.execute("UPDATE user SET role = 'alumni' WHERE user_id = %s", (student[0]['user_id'],)   )
+
+    cursor.execute("SET FOREIGN_KEY_CHECKS = 0;")
+
+    cursor.execute("DELETE FROM student WHERE uid = %s", (uid,))
+
+    db.commit()
+    return
+
 
 def get_full_application_by_lname(
     lname: str, db: mysql.connector.connection.MySQLConnection

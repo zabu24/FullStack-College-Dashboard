@@ -198,6 +198,12 @@
             <h2 class="applicantdata"> Status </h2>
             {% if graduation_application['approved'] %}
                 <p>Congratulations! You Have Been Cleared For Graduation!</p>
+                <br>
+                <form action = "/student_dashboard" method = 'POST'>
+                    <div class="big-button-container">
+                        <center><input type="submit" class="big-button" id = "to_alumni" name="to_alumni" value="To Alumni"></center>
+                    </div>
+                </form>
             {% endif %}
         </div>
         <div class="flash-messages">

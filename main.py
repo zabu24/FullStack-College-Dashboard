@@ -13,6 +13,7 @@ from functions import (
     get_all_reviews,
     set_advisor,
     get_alumni_info,
+    to_alumni,
     add_course,
     admin_adduser,
     check_form_one,
@@ -428,7 +429,9 @@ def student_dashboard():
                 cursor.execute("INSERT INTO graduation_application (submitted_university_id) VALUES (%s)", (uid,))
                 db.commit()
                 message = "You have successfully submitted your graduation application!"
-                
+        if request.form.get('to_alumni'):
+            print("ALUMNI")
+            to_alumni(uid, connect_db())
     return render_template("student_dashboard.html", student_information = student_information, courses_taken = courses_taken, form_classes = form_classes, form_one = form_one, graduation_application = graduation_application, thesis = thesis, message = message)
 
 
