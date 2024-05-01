@@ -202,13 +202,34 @@
             {% endwith %}
         </div>
     </div>
+    <div id="messageModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <p id="messageText"></p>
+        </div>
+    </div>    
     <script type="text/javascript" src="static/scriptapp.js"></script>
     {% if message %}
         <script>
-            function message(message){
-                alert(message)
+        window.onload = function() {
+            var modal = document.getElementById("messageModal");
+            var span = document.getElementsByClassName("close")[0];
+
+            if ("{{ message }}") {
+                document.getElementById("messageText").textContent = "{{ message }}";
+                modal.style.display = "block";
             }
-            message("{{message}}")
+
+            span.onclick = function() {
+                modal.style.display = "none";
+            }
+
+            window.onclick = function(event) {
+                if (event.target == modal) {
+                    modal.style.display = "none";
+                }
+            }
+        }
         </script>   
     {% endif %}
 </body>
