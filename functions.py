@@ -36,9 +36,40 @@ def connect_db():
     ##pointer to mysql database
 
     return db
+def get_thesis(uid: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM thesis WHERE submitted_university_id = %s ORDER BY form_id DESC LIMIT 1", (uid,))
+
+    thesis = cursor.fetchone()
+
+    return thesis
+def graduation_application_audit(student_information: dict, courses_taken, db: mysql.connector.MySQLConnection) -> str:
+    program = student_information['program']
+    requirements = get_requirements(program, db)
+
+    if float(student_information['gpa']) < float(requirements['min_gpa']):
+        audit = "GPA is too low!"
+        return audit
+    
+    grades_below_B = 0
+    for course in courses_taken:
+        if grade_to_points(course['grade']) < 3 and course['grade'] != 'IP':
+            grades_below_B += 1
+        if course['grade'] == 'IP':
+            audit = "You have courses in progress!"
+            return audit
+    if grades_below_B > requirements['most_grades_below_B']:
+        audit = "Too many grades below B!"
+        return audit
+
+    audit = "Pass" 
+    return audit
+
+
 def get_graduation_application(uid: str, db: mysql.connector.MySQLConnection) -> dict:
     cursor = db.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM graduation_application WHERE graduation_application.submitted_university_id = %s", (uid,))
+    cursor.execute("SELECT * FROM graduation_application WHERE graduation_application.submitted_university_id = %s ORDER BY form_id DESC LIMIT 1", (uid,))
     grad_app = cursor.fetchone()
     return grad_app
 
@@ -67,7 +98,7 @@ def get_requirements(program: str, db: mysql.connector.MySQLConnection) -> dict:
     if program == 'MS':
         cursor.execute("SELECT * FROM MS_requirements")
 
-        requirements = cursor.fetchone  ()
+        requirements = cursor.fetchone()
 
     elif program == 'PhD':
         cursor.execute("SELECT * FROM PhD_requirements")
@@ -89,6 +120,46 @@ def get_required_courses(program: str, db: mysql.connector.MySQLConnection) -> d
         required_courses = cursor.fetchall()
 
     return required_courses
+
+def get_student_by_instructor(user_id: str, uid: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    student_courses = get_courses_taken(uid, db)
+
+    student_crn_courses = []
+
+    for course in student_courses:
+        student_crn_courses.append(course['crn'])
+
+    instructor_courses = get_assigned_classes(user_id, db)
+
+
+    matched = []
+
+    for course in instructor_courses:
+        for crn in student_crn_courses:
+            if crn == course['crn']:
+                matched.append(course)
+    return matched
+def get_all_students_by_instructor(user_id: str, db: mysql.connector.MySQLConnection) -> dict:
+    cursor = db.cursor(dictionary=True)
+
+    assigned_classes = get_assigned_classes(user_id, db)
+
+    cursor.execute("SELECT * FROM course_taken")
+
+    student_courses = cursor.fetchall()
+
+    all_students = []
+
+    for course in assigned_classes:
+        for student in student_courses:
+            if course['crn'] == student['crn']:
+                all_students.append(student)
+
+    return all_students
+
+
 def check_form_one(form_one, program: str, db: mysql.connector.MySQLConnection) -> str:
     required_courses = get_required_courses(program, db)
     requirements = get_requirements(program, db)

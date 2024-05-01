@@ -1,6 +1,6 @@
 """ Imports flask, geminiai and Needed functions from functions.py"""
 
-from flask import Flask, flash, session, render_template, redirect, url_for, request
+from flask import Flask, flash, session, render_template, redirect, url_for, request, jsonify
 import os
 from flask import Flask, flash, request, redirect, url_for
 from werkzeug.utils import secure_filename
@@ -9,16 +9,20 @@ from datetime import datetime
 from functions import (
     check_login,
     check_form_one,
+    get_all_students_by_instructor,
     get_required_courses,
     get_requirements,
     username_exists,
     get_students_in_class,
     get_assigned_classes,
+    get_student_by_instructor,
     update_grade,
+    get_thesis,
     get_applicants,
     get_filtered_course_schedule,
     approve_form_one,
     get_graduation_application,
+    graduation_application_audit,
     course_reg_to_course,
     get_course_schedule,
     phd_registration_check,
@@ -312,36 +316,39 @@ def register_for_classes():
     search_query = request.args.get('search')
     if search_query:
        course_schedule = get_filtered_course_schedule(search_query, connect_db())
-
-
     if request.method == 'POST':
-        course_schedule_registration = []
-        for course in course_schedule:
-            course_name = "select_" + str(course['course_dept']) + "" + str(course['course_num']) + "" + str(course['crn'])
-            course_registration_name = request.form.get(course_name)
-            if course_registration_name:
-                course_schedule_registration.append(course)
-        if not course_schedule_registration:
-            message = f"Please do not submit an empty registration!"
-            return render_template("register_for_classes.html", course_schedule = course_schedule, course_catalog = course_catalog, message = message, form_classes=form_classes)
-        if not overlap_check(course_schedule_registration):
-            message = "You have overlapping classes"
-            return render_template("register_for_classes.html", course_schedule = course_schedule, course_catalog = course_catalog, message = message, form_classes=form_classes)
-        if student_information['program'] == 'PhD':
-            if not phd_registration_check(course_schedule_registration):
-                message = 'You can only register for 6000s classes'
+        if request.form.get('filter_check'):
+            filtered_array = request.args.get("filteredArray")
+            print(filtered_array)
+        else:
+            course_schedule_registration = []
+            for course in course_schedule:
+                course_name = "select_" + str(course['course_dept']) + "" + str(course['course_num']) + "" + str(course['crn'])
+                course_registration_name = request.form.get(course_name)
+                if course_registration_name:
+                    course_schedule_registration.append(course)
+            if not course_schedule_registration:
+                message = f"Please do not submit an empty registration!"
                 return render_template("register_for_classes.html", course_schedule = course_schedule, course_catalog = course_catalog, message = message, form_classes=form_classes)
-        db = connect_db()
-        cursor = db.cursor()
-        for course in course_schedule_registration:
-            course_info = course_reg_to_course(course['course_dept'],course['course_num'], connect_db())
-            cursor.execute("INSERT INTO course_taken (university_id, dept, course_num, course_title, credits, semester_taken, year, crn) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)", (uid, course_info['department'], course_info['course_num'], course_info['title'], course_info['credit'], course['semester'], course['year'], course['crn']))
-            db.commit()
-        message = f"You have successfully registered for classes!"
+            # if not overlap_check(course_schedule_registration):
+            #     message = "You have overlapping classes"
+            #     return render_template("register_for_classes.html", course_schedule = course_schedule, course_catalog = course_catalog, message = message, form_classes=form_classes)
+            if student_information['program'] == 'PhD':
+                if not phd_registration_check(course_schedule_registration):
+                    message = 'You can only register for 6000s classes'
+                    return render_template("register_for_classes.html", course_schedule = course_schedule, course_catalog = course_catalog, message = message, form_classes=form_classes)
+            db = connect_db()
+            cursor = db.cursor()
+            for course in course_schedule_registration:
+                course_info = course_reg_to_course(course['course_dept'],course['course_num'], connect_db())
+                cursor.execute("INSERT INTO course_taken (university_id, dept, course_num, course_title, credits, semester_taken, year, crn) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)", (uid, course_info['department'], course_info['course_num'], course_info['title'], course_info['credit'], course['semester'], course['year'], course['crn']))
+                db.commit()
+            message = f"You have successfully registered for classes!"
     return render_template("register_for_classes.html", course_schedule = course_schedule, course_catalog = course_catalog, message = message, form_classes=form_classes)
 @app.route("/student_dashboard", methods=['GET','POST'])
 def student_dashboard():
     message = None
+    thesis = None
     if request.args.get('message'):
        message = request.args.get('message')
 
@@ -352,22 +359,48 @@ def student_dashboard():
     courses_taken = get_courses_taken(uid, connect_db())
     form_one = get_form_one(uid, connect_db())
     form_classes = get_form_classes(uid, connect_db())
+
+    if student_information['program'] == 'PhD':
+        thesis = get_thesis(uid, connect_db())
+
     graduation_application = get_graduation_application(uid, connect_db())
         
     if request.method == 'POST':
-        drop_courses = []
-        for course in courses_taken:
-            course_name = "select_" + str(course['dept']) + "" + str(course['course_num']) + "" + str(course['crn'])
-            drop = request.form.get(course_name)
-            if drop:
-                drop_courses.append(course)
-        db = connect_db()
-        cursor = db.cursor()
-        for course in drop_courses:
-            cursor.execute("DELETE FROM course_taken WHERE course_taken.dept = %s AND course_taken.course_num = %s AND course_taken.crn = %s", (course['dept'], course['course_num'], course['crn']))
-            db.commit()
-        message = f"You have dropped the selected courses!"
-    return render_template("student_dashboard.html", student_information = student_information, courses_taken = courses_taken, form_classes = form_classes, form_one = form_one, graduation_application = graduation_application, message = message)
+        if request.form.get('Process'):
+            drop_courses = []
+            for course in courses_taken:
+                course_name = "select_" + str(course['dept']) + "" + str(course['course_num']) + "" + str(course['crn'])
+                drop = request.form.get(course_name)
+                if drop:
+                    drop_courses.append(course)
+            db = connect_db()
+            cursor = db.cursor()
+            for course in drop_courses:
+                cursor.execute("DELETE FROM course_taken WHERE course_taken.dept = %s AND course_taken.course_num = %s AND course_taken.crn = %s AND university_id = %s", (course['dept'], course['course_num'], course['crn'], uid))
+                db.commit()
+            message = f"You have dropped the selected courses!"
+            return render_template("student_dashboard.html", student_information = student_information, courses_taken = courses_taken, form_classes = form_classes, form_one = form_one, graduation_application = graduation_application, thesis = thesis, message = message)
+        if request.form.get('graduation'):
+            if not form_one:
+                message = "You have not submitted a Form 1!"
+                return render_template("student_dashboard.html", student_information = student_information, courses_taken = courses_taken, form_classes = form_classes, form_one = form_one, graduation_application = graduation_application, thesis = thesis, message = message)
+            if not form_one['approved']:
+                message = "Your Form 1 is not approved!"
+                return render_template("student_dashboard.html", student_information = student_information, courses_taken = courses_taken, form_classes = form_classes, form_one = form_one, graduation_application = graduation_application, thesis = thesis, message = message)
+            if not courses_taken:
+                message = "You have not taken any courses!"
+                return render_template("student_dashboard.html", student_information = student_information, courses_taken = courses_taken, form_classes = form_classes, form_one = form_one, graduation_application = graduation_application, thesis = thesis, message = message)
+            audit = graduation_application_audit(student_information, courses_taken, connect_db())
+            if not audit == "Pass":
+                message = audit
+            else:
+                db = connect_db()
+                cursor = db.cursor()
+                cursor.execute("INSERT INTO graduation_application (submitted_university_id) VALUES (%s)", (uid,))
+                db.commit()
+                message = "You have successfully submitted your graduation application!"
+                
+    return render_template("student_dashboard.html", student_information = student_information, courses_taken = courses_taken, form_classes = form_classes, form_one = form_one, graduation_application = graduation_application, thesis = thesis, message = message)
 
 
 @app.route("/view_classes", methods=['GET','POST'])
@@ -381,9 +414,16 @@ def view_classes():
 
 @app.route("/instructor_dashboard", methods=['GET','POST'])
 def instructor_dashboard():
+    specific_student = None
     user_id = session['user_id']
     user_info = get_user_info(user_id, connect_db()) 
     assigned_classes = get_assigned_classes(user_id, connect_db())
+
+    all_students = get_all_students_by_instructor(user_id, connect_db())
+
+    search_query = request.args.get('search')
+    if search_query:
+        specific_student = get_student_by_instructor(user_id, search_query, connect_db())
     if request.method == 'POST':
         if request.form.get('selected_course_crn'):
             crn = request.form.get('selected_course_crn')
@@ -396,7 +436,7 @@ def instructor_dashboard():
             crn = request.form.get('course_crn')
             update_grade(student_uid, new_grade, crn, connect_db())
             return render_template("instructor_dashboard.html", user_info = user_info, assigned_classes = assigned_classes)
-    return render_template("instructor_dashboard.html", user_info = user_info, assigned_classes = assigned_classes)
+    return render_template("instructor_dashboard.html", user_info = user_info, assigned_classes = assigned_classes, specific_student = specific_student, search_query =search_query, all_students = all_students)
 
 @app.route("/view_applicants", methods=['GET','POST'])
 def view_applicants():
@@ -408,7 +448,8 @@ def view_applicants():
 
 @app.route("/advisor_dashboard", methods=['GET','POST'])
 def advisor_dashboard():
-    Message = None
+    message = None
+    thesis = None
     user_info = get_user_info(session['user_id'], connect_db())
 
     list_of_advisees = get_advisees(session['user_id'], connect_db())
@@ -426,9 +467,12 @@ def advisor_dashboard():
 
             forms_classes = get_form_classes(advisee_uid, connect_db())
 
+            if advisee_information['program'] == 'PhD':
+                thesis = get_thesis(advisee_uid, connect_db())
+
             graduation_application = get_graduation_application(advisee_uid, connect_db())
             
-            return render_template("advisor_dashboard.html", user_info = user_info, advisees = list_of_advisees, advisee_information = advisee_information, courses_taken = courses_taken, form_one = form_one, forms_classes = forms_classes, graduation_application = graduation_application, advisee_uid = advisee_uid)
+            return render_template("advisor_dashboard.html", user_info = user_info, advisees = list_of_advisees, advisee_information = advisee_information, courses_taken = courses_taken, form_one = form_one, forms_classes = forms_classes, graduation_application = graduation_application, advisee_uid = advisee_uid, thesis = thesis)
         if request.form.get('approve'):
             advisee_uid = request.args.get('advisee_uid')
 
@@ -440,11 +484,14 @@ def advisor_dashboard():
 
             forms_classes = get_form_classes(advisee_uid, connect_db())
 
+            if advisee_information['program'] == 'PhD':
+                thesis = get_thesis(advisee_uid, connect_db())
+
             graduation_application = get_graduation_application(advisee_uid, connect_db())
 
             approve_form_one(advisee_uid, connect_db())
 
-            return render_template("advisor_dashboard.html", user_info = user_info, advisees = list_of_advisees, advisee_information = advisee_information, courses_taken = courses_taken, form_one = form_one, forms_classes = forms_classes, graduation_application = graduation_application, advisee_uid = advisee_uid)
+            return render_template("advisor_dashboard.html", user_info = user_info, advisees = list_of_advisees, advisee_information = advisee_information, courses_taken = courses_taken, form_one = form_one, forms_classes = forms_classes, graduation_application = graduation_application, advisee_uid = advisee_uid, thesis = thesis)
 
     return render_template("advisor_dashboard.html", user_info = user_info, advisees = list_of_advisees)
 
@@ -620,6 +667,7 @@ def application():
                         transcript_submission
                     )
                     if transcript_submission == 'online':
+                        filename = request.files
                         file = request.files['usertranscript']
                         if file and allowed_file(file.filename):
                             original_filename = secure_filename(file.filename)
