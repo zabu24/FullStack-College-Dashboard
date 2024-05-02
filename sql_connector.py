@@ -1072,6 +1072,29 @@ VALUES
 cursor.execute(query)
 
 query = """
+INSERT INTO forms (form_id, submitted_university_id, approved) VALUES
+(3, '55555555', 22);
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO forms_classes (form_id, university_id, dept, course_num, credits) VALUES
+(3, '55555555', 'CSCI', 6221, 3),
+(3,'55555555', 'CSCI', 6212, 3),
+(3,'55555555', 'CSCI', 6461, 3),
+(3,'55555555', 'CSCI', 6232, 3),
+(3,'55555555', 'CSCI', 6233, 3),
+(3,'55555555', 'CSCI', 6241, 3),
+(3,'55555555', 'CSCI', 6246, 3),
+(3,'55555555', 'CSCI', 6262, 3),
+(3,'55555555', 'CSCI', 6283, 3),
+(3,'55555555', 'CSCI', 6242, 3);
+"""
+cursor.execute(query)
+
+
+
+query = """
 INSERT INTO course_taken (university_id, dept, course_num, course_title, credits, semester_taken, year, grade, crn)
 VALUES 
 ('66666666', 'ECE', 6242, 'Information Theory', 3, 'Fall', 2023,'C', 535-64624212),
@@ -1086,6 +1109,28 @@ VALUES
 ('66666666', 'CSCI', 6284, 'Cryptography', 3, 'Fall' , 2023,'B', 31939628412);
 """
 cursor.execute(query)
+
+query = """
+INSERT INTO forms (form_id, submitted_university_id, approved) VALUES
+(4, '66666666', 23);
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO forms_classes (form_id, university_id, dept, course_num, credits) VALUES
+(4, '66666666', 'CSCI', 6221, 3),
+(4,'66666666', 'CSCI', 6212, 3),
+(4,'66666666', 'CSCI', 6461, 3),
+(4,'66666666', 'CSCI', 6232, 3),
+(4,'66666666', 'CSCI', 6232, 3),
+(4,'66666666', 'CSCI', 6233, 3),
+(4,'66666666', 'CSCI', 6241, 3),
+(4,'66666666', 'CSCI', 6242, 3),
+(4,'66666666', 'CSCI', 6283, 3),
+(4,'66666666', 'CSCI', 6284, 3);
+"""
+cursor.execute(query)
+
 
 query = """
 INSERT INTO course_taken (university_id, dept, course_num, course_title, credits, semester_taken, year, grade, crn)
