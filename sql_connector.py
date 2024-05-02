@@ -974,7 +974,7 @@ query = """
 INSERT INTO application 
 (applicationid, user_id, status, decision, timestamp, firstname, lastname, address, ssn, phonenumber, degreessought, areas_interest, priordegrees, uid, semester, year, transcript_submission, transcript_submission_received)
 VALUES
-(2, 29, 'application incomplete', 'undecided', '2024-04-29', 'RINGO', 'StarrAPPS', '123 House', '222-11-1111', '224-221-1125', 'MS', 'Computer Science', 'BS', '66666667', 'Fall', '2025', 'mail', 'not received')
+(2, 29, 'application complete and under review', 'undecided', '2024-04-29', 'RINGO', 'StarrAPPS', '123 House', '222-11-1111', '224-221-1125', 'MS', 'Computer Science', 'BS', '66666667', 'Fall', '2025', 'mail', 'not received')
 """
 cursor.execute(query)
 

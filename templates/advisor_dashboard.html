@@ -111,7 +111,9 @@
                                 <th>Grade </th>
                                 <th>CRN </th>
                             </tr>
-                            {% for course in courses_taken and course['grade'] == 'IP' %}
+                            {% for course in courses_taken%}
+                                {% if course %}
+                                    {% if course['grade'] == 'IP' %}
                             <tr>
                                 <td>
                                     <p>{{course['dept']}}</p>
@@ -138,6 +140,12 @@
                                     <p>{{course['crn']}}</p>
                                 </td>
                             </tr>
+                            {%else%}
+                            Student Is Not Registered For Classes!
+                    {% endif %}
+                            {%else%}
+                            Student Is Not Registered For Classes!
+                    {% endif %}
                             {% endfor %}
                         </table>
                         <br>
@@ -206,7 +214,8 @@
                                 <th>Grade </th>
                                 <th>CRN </th>
                             </tr>
-                            {% for course in courses_taken and course['grade'] == 'IP' %}
+                            {% for course in courses_taken %}
+                            {% if course %}
                             <tr>
                                 <td>
                                     <p>{{course['dept']}}</p>
@@ -233,6 +242,9 @@
                                     <p>{{course['crn']}}</p>
                                 </td>
                             </tr>
+                            {%else%}
+                            Student Is Not Registered For Classes!
+                    {% endif %}
                             {% endfor %}
                         </table>
                         <br>
