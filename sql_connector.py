@@ -932,6 +932,19 @@ INSERT INTO course_taken (university_id, dept, course_num, course_title, credits
 """
 cursor.execute(query)
 
+query = """
+INSERT INTO forms (form_id, submitted_university_id, approved) VALUES
+(2, '88888888', 1);
+"""
+cursor.execute(query)
+
+query = """
+INSERT INTO forms_classes (form_id, university_id, dept, course_num, credits) VALUES
+(17, '88888888', 'CSCI', 6461, 3),
+(17, '88888888', 'CSCI', 6212, 3);
+"""
+cursor.execute(query)
+
 # APPS #
 
 
