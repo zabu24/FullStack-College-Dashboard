@@ -218,4 +218,4 @@ The successful integration of the Application, Registration, and Advising module
 
 # DIAGRAM!
 
-[Alt text](/project-phase-2-for-realz-this-time-amz/report_images/Merged_document.png)
+[Alt text](/report_images/Merged_document.png)
