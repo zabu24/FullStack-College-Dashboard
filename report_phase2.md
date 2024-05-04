@@ -150,9 +150,16 @@ The database schema was thoroughly analyzed to ensure its adherence to the princ
 
 The project's breakdown comprised four main phases: group design, individual implementation, group testing, and individual debugging. In the group design phase, we aimed for consensus on the project's overarching goal, engaging in thorough discussions and rationale sharing to determine our implementation strategies for specific features. Individual implementation allocated time for each team member to develop the core functionalities and establish the foundational codebase for their designated tasks (Applicant vs Faculty). Throughout this phase, regular check-ins ensured alignment with our predetermined roadmap, facilitating progress tracking and addressing any hurdles or design queries. Group testing enabled us to simulate the anticipated workflow, fostering dynamic discussions and raising pertinent questions about implementation choices. Finally, individual debugging provided an opportunity for each team member to delve into their peers' code, gaining a comprehensive understanding of every project component and rectifying any identified shortcomings.
 
+# Ahmed Mkhaitratt,
+Along with my groupmates, we derived a database schema using ER Diagrams, sqlite implementation, and manual testing. matching the three project together, Collaborating with my team members, we meticulously crafted the structure of the database, laying the groundwork for subsequent phases. my most interesting part was the uploads of files in the application side.
+# Contributions:
 
-
-
+Overall Design: I contributed to the Database, Functions, Routes, Navigation, Page Layout, and CSS.
+Database: I was involved in the Design, Implementation for SQLite, and Testing.
+Application Development: I worked on the transcript uploads for the application, 
+search for applicant using their last name or st nmber, update applicant personal info, update user info and generate grad applicant list, function for gen admitted student list and generate stats, function gen current stu list, alumni list and grad stu list. Save/Restore Functionality.
+HTML: I implemented various checks in all HTMLs in order to display different pieces of information to different users, this allowed our final product to be responsive, concise and functional.
+Commenting : We kept the python (main.py and functions.py) readible and easy to follow and comments above routes to summarize the logic of our routes.
 
 # Conclusion:
 
