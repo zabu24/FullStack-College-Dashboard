@@ -152,6 +152,10 @@ The project's breakdown comprised four main phases: group design, individual imp
 
 # Ahmed Mkhaitratt,
 Along with my groupmates, we derived a database schema using ER Diagrams, sqlite implementation, and manual testing. matching the three project together, Collaborating with my team members, we meticulously crafted the structure of the database, laying the groundwork for subsequent phases. my most interesting part was the uploads of files in the application side.
+
+# Zaid Abu-Abbas
+Overall this was a group project so we all worked off of each other 's code and ideas. We had meetings daily  where we would discuss our tasks and how we could improve on features that were already implmented through each of out parts. The most challenging part of the whole phase two was ensuring when I were to change something that I didn't work on and wasn't as familiar with I didn't bug anything out and of course working back from that was even more of a challenge. Other than minor challenges I really enjoyed working with this group due to the simple fact it was something new and I was able to see how diffrent people diffrent approaches to solve inconviences. 
+
 # Contributions:
 
 Overall Design: I contributed to the Database, Functions, Routes, Navigation, Page Layout, and CSS.
