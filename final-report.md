@@ -198,22 +198,22 @@ The successful integration of the Application, Registration, and Advising module
 
 # Images
 
-![Alt text](/project-phase-2-for-realz-this-time-amz/report_images/Screenshot(653).png)
-![Alt text](/project-phase-2-for-realz-this-time-amz/report_images/Screenshot(654).png)
-![Alt text](/project-phase-2-for-realz-this-time-amz/report_images/Screenshot(655).png)
-![Alt text](/project-phase-2-for-realz-this-time-amz/report_images/Screenshot(656).png)
-![Alt text](/project-phase-2-for-realz-this-time-amz/report_images/Screenshot(657).png)
-![Alt text](/project-phase-2-for-realz-this-time-amz/report_images/Screenshot(658).png)
-![Alt text](/project-phase-2-for-realz-this-time-amz/report_images/Screenshot(659).png)
-![Alt text](/project-phase-2-for-realz-this-time-amz/report_images/Screenshot(660).png)
-![Alt text](/project-phase-2-for-realz-this-time-amz/report_images/Screenshot(661).png)
-![Alt text](/project-phase-2-for-realz-this-time-amz/report_images/Screenshot(662).png)
-![Alt text](/project-phase-2-for-realz-this-time-amz/report_images/Screenshot(663).png)
-![Alt text](/project-phase-2-for-realz-this-time-amz/report_images/Screenshot(664).png)
-![Alt text](/project-phase-2-for-realz-this-time-amz/report_images/Screenshot(665).png)
-![Alt text](/project-phase-2-for-realz-this-time-amz/report_images/Screenshot(666).png)
-![Alt text](/project-phase-2-for-realz-this-time-amz/report_images/Screenshot(667).png)
-![Alt text](/project-phase-2-for-realz-this-time-amz/report_images/Screenshot(668).png)
+![Alt text](/report_images/Screenshot(653).png)
+![Alt text](/report_images/Screenshot(654).png)
+![Alt text](/report_images/Screenshot(655).png)
+![Alt text](/report_images/Screenshot(656).png)
+![Alt text](/report_images/Screenshot(657).png)
+![Alt text](/report_images/Screenshot(658).png)
+![Alt text](/report_images/Screenshot(659).png)
+![Alt text](/report_images/Screenshot(660).png)
+![Alt text](/report_images/Screenshot(661).png)
+![Alt text](/report_images/Screenshot(662).png)
+![Alt text](/report_images/Screenshot(663).png)
+![Alt text](/report_images/Screenshot(664).png)
+![Alt text](/report_images/Screenshot(665).png)
+![Alt text](/report_images/Screenshot(666).png)
+![Alt text](/report_images/Screenshot(667).png)
+![Alt text](/report_images/Screenshot(668).png)
 
 
 # DIAGRAM!
