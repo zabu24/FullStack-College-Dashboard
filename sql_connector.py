@@ -1044,7 +1044,7 @@ INSERT INTO user VALUES
 (27, 'narahari@gwu.edu','Narahari123','pass','Bhagirath', 'Narahari', '1999-01-01', 'SEH 5800', 'fac_adv'),
 (28, 'parmer@gwu.edu','Parmer123','pass','Parmer', 'Gabe', '1999-01-01', 'SEH 5850', 'fac_adv');
 """
-
+cursor.execute(query)
 query = """
 INSERT INTO student 
 (uid, user_id, advisor_id, program, major, gpa, cleared)
