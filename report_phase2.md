@@ -146,10 +146,17 @@ Therefore, the Prerequisite table conforms to the third normal form (3NF), facil
 # Database Schema Analysis: 
 The database schema was thoroughly analyzed to ensure its adherence to the principles of normalization, particularly the third normal form (3NF). This analysis is pivotal for maintaining data integrity, minimizing redundancy, and facilitating efficient data retrieval and manipulation.
 
+# Work Breakdown
+
+The project's breakdown comprised four main phases: group design, individual implementation, group testing, and individual debugging. In the group design phase, we aimed for consensus on the project's overarching goal, engaging in thorough discussions and rationale sharing to determine our implementation strategies for specific features. Individual implementation allocated time for each team member to develop the core functionalities and establish the foundational codebase for their designated tasks (Applicant vs Faculty). Throughout this phase, regular check-ins ensured alignment with our predetermined roadmap, facilitating progress tracking and addressing any hurdles or design queries. Group testing enabled us to simulate the anticipated workflow, fostering dynamic discussions and raising pertinent questions about implementation choices. Finally, individual debugging provided an opportunity for each team member to delve into their peers' code, gaining a comprehensive understanding of every project component and rectifying any identified shortcomings.
+
+
+
 
 
 # Conclusion:
 
 The successful integration of the Application, Registration, and Advising modules into the ARG system represents a significant milestone in the project lifecycle. Through meticulous planning, collaborative effort, and diligent execution, the team has delivered a robust, feature-rich system that meets the requirements and expectations outlined by the client.
+
 
 
